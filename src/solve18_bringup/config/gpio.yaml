@@ -1,0 +1,25 @@
+enable_pin: -1
+
+rotator_x_joint:
+  step_pin: -1
+  dir_pin: -1
+
+rotator_y_joint:
+  step_pin: -1
+  dir_pin: -1
+
+rotator_z_joint:
+  step_pin: -1
+  dir_pin: -1
+
+pusher_x_joint:
+  step_pin: -1
+  dir_pin: -1
+
+pusher_y_joint:
+  step_pin: -1
+  dir_pin: -1
+
+pusher_z_joint:
+  step_pin: -1
+  dir_pin: -1

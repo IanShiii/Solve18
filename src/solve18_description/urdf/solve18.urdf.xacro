@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="solve18">
+  <!-- Mock travel only. Zero is retracted, positive travel is toward the rotator. -->
+  <xacro:arg name="pusher_stroke_m" default="0.05"/>
+  <xacro:property name="gpio_path" value="$(arg gpio_config)"/>
+  <xacro:property name="gpio" value="${xacro.load_yaml(gpio_path)}"/>
+
+  <link name="base_link"/>
+
+  <!-- Pusher effort and velocity limits are simulation placeholders. -->
+  <link name="rotator_x"/>
+  <joint name="rotator_x_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rotator_x"/>
+  </joint>
+
+  <link name="pusher_x"/>
+  <joint name="pusher_x_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="pusher_x"/>
+    <limit lower="0" upper="$(arg pusher_stroke_m)" effort="1" velocity="0.1"/>
+  </joint>
+
+  <link name="rotator_y"/>
+  <joint name="rotator_y_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rotator_y"/>
+  </joint>
+
+  <link name="pusher_y"/>
+  <joint name="pusher_y_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="pusher_y"/>
+    <limit lower="0" upper="$(arg pusher_stroke_m)" effort="1" velocity="0.1"/>
+  </joint>
+
+  <link name="rotator_z"/>
+  <joint name="rotator_z_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rotator_z"/>
+  </joint>
+
+  <link name="pusher_z"/>
+  <joint name="pusher_z_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="pusher_z"/>
+    <limit lower="0" upper="$(arg pusher_stroke_m)" effort="1" velocity="0.1"/>
+  </joint>
+
+  <ros2_control name="Solve18" type="system">
+    <hardware>
+      <plugin>mock_components/GenericSystem</plugin>
+      <param name="enable_pin">${gpio['enable_pin']}</param>
+    </hardware>
+
+    <joint name="rotator_x_joint">
+      <param name="step_pin">${gpio['rotator_x_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['rotator_x_joint']['dir_pin']}</param>
+      <command_interface name="position"/>
+    </joint>
+
+    <joint name="rotator_y_joint">
+      <param name="step_pin">${gpio['rotator_y_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['rotator_y_joint']['dir_pin']}</param>
+      <command_interface name="position"/>
+    </joint>
+
+    <joint name="rotator_z_joint">
+      <param name="step_pin">${gpio['rotator_z_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['rotator_z_joint']['dir_pin']}</param>
+      <command_interface name="position"/>
+    </joint>
+
+    <joint name="pusher_x_joint">
+      <param name="step_pin">${gpio['pusher_x_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['pusher_x_joint']['dir_pin']}</param>
+      <command_interface name="position"/>
+    </joint>
+
+    <joint name="pusher_y_joint">
+      <param name="step_pin">${gpio['pusher_y_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['pusher_y_joint']['dir_pin']}</param>
+      <command_interface name="position"/>
+    </joint>
+
+    <joint name="pusher_z_joint">
+      <param name="step_pin">${gpio['pusher_z_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['pusher_z_joint']['dir_pin']}</param>
+      <command_interface name="position"/>
+    </joint>
+  </ros2_control>
+</robot>
