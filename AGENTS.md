@@ -1,0 +1,118 @@
+# Solve18
+
+Solve18 is a physical 5×5×5 Rubik’s Cube solver for Carnegie Mellon University’s Build18 2027 ECE hackathon. Two cameras view opposite corners. A visitor scans the cube, reviews the detected state, optionally previews the solution in Foxglove, then confirms physical execution. Verify the result with a fresh scan.
+
+## Keep AGENTS.md current
+
+Before finishing each task, check whether your changes make any part of this guide inaccurate or incomplete. If they do, update the affected sections in the same change. Leave the file alone when the guidance still applies.
+
+- Keep package responsibilities, ROS interfaces, cube conventions, launch commands, deployment instructions and hardware assumptions aligned with the project.
+- Verify names and commands against the source, manifests, launch files and tests. Clearly distinguish planned features from implemented behavior and untested hardware settings from measured values.
+- Replace obsolete guidance in place. Preserve team decisions unless the task changes them. Keep progress notes, debugging logs and one-off workarounds out of this file.
+- Review the final diff for contradictions and mention any changes to this guide in your handoff. If you cannot edit it, report what needs updating.
+
+## Working in this repository
+
+- The Git root is the ROS 2 Jazzy workspace. Run colcon here. Packages live directly under `src/`.
+- Read the relevant manifests, launch files, source and tests first. This guide describes the intended architecture. At initial setup the packages were scaffolds, the launch files were empty and custom interfaces had yet to be defined. Check what exists before assuming a command or endpoint works.
+- Keep changes scoped to the task. Preserve existing naming, public interfaces and unrelated edits. When changing an interface, update its producers, consumers, tests, launch configuration and affected Foxglove layouts together.
+- Use descriptive names and explicit units. Keep cube math, perception and trajectory calculations testable without ROS, cameras or motors. Declare direct dependencies in each package’s `package.xml`.
+- Edit source under `src/`. Keep generated `build/`, `install/`, `log/`, editor databases, local credentials and machine-specific paths out of Git. Keep Python packages’ empty `resource/<package_name>` markers tracked.
+
+## Build and test
+
+Use Bash on Ubuntu 24.04 with ROS 2 Jazzy. From a fresh shell at the workspace root, run the relevant steps below. Dependency installation is only needed when the environment lacks packages.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+colcon list
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
+colcon test --event-handlers console_direct+
+colcon test-result --verbose
+```
+
+For a focused change, use `colcon build --symlink-install --packages-up-to solve18_core` and `colcon test --packages-select solve18_core`, substituting the affected package. Rebuild and test consumers after changing shared code or interfaces. Re-source the overlay in each new terminal. Report what ran, any failures, and what still requires hardware. Generated lint tests alone do not establish that the robot works.
+
+## Package boundaries
+
+| Package | Build type | Responsibility |
+| --- | --- | --- |
+| `solve18_core` | ament_python | Shared cube state, notation, permutations, validation and solver adapters. No ROS node or hardware dependencies. |
+| `solve18_orchestrator` | ament_python | The orchestrator owns image buffering, scan identity, operator commands, robot state and action feedback. |
+| `solve18_solver` | ament_python | Decode images, reconstruct and validate the cube, calculate a solution and verify it in software. |
+| `solve18_visualization` | ament_python | Render the cube, run preview playback and follow live motion. No physical control. |
+| `solve18_controller` | ament_cmake | Interpret move sequences, plan mechanical operations and manage execution, pause and cancellation. |
+| `solve18_hardware` | ament_cmake | Isolate pin mapping, step generation, motor enable and fault handling behind a replaceable hardware interface. |
+| `solve18_description` | ament_cmake | Geometry-free Xacro with six joints and mock ros2_control position commands only. |
+| `solve18_bringup` | ament_cmake | Launch composition, deployment parameters and exported Foxglove layouts. |
+
+Use the existing singular `solve18_controller` package. If custom ROS types are needed, create `solve18_interfaces` with `ament_cmake` and rosidl. Keep message definitions independent of application code. If motion code is C++, share notation specifications and test vectors with the Python library.
+
+## Deployment
+
+- After building and sourcing the overlay, run `ros2 launch solve18_bringup rpi.launch.py` to publish `/robot_description` with the installed `config/gpio.yaml`. Only `robot_state_publisher` starts. Cameras, orchestration, motion control and hardware are planned for the Raspberry Pi 5.
+- `solve18_bringup/launch/laptop.launch.py` targets the workstation with the solver, visualizer and Foxglove Bridge. Keep large marker streams local to the dashboard when practical.
+- Keep the solver movable to the Pi or a Proxmox VM and the visualizer independently relocatable. Use ROS names, launch arguments and remappings. Keep hostnames, network addresses and USB device paths out of application logic. Run one active solver per service name.
+- For distributed testing, check matching interfaces, ROS domain, discovery and reachable peer addresses. Campus networking may limit multicast. Test actual service calls before relying on remote deployment.
+- Use simulated hardware and recorded image pairs for development. Keep physical motion local and independent of dashboard refreshes or network timing.
+
+## Intended ROS contract
+
+Use relative names in nodes and set namespaces in launch files. The table gives target resolved names. Prefer existing ROS types for simple commands. Keep related state in one message when consumers need a consistent snapshot.
+
+| Interface | Kind | Behavior |
+| --- | --- | --- |
+| `/camera/{front,rear}/image_raw/compressed` | CompressedImage topics | Two namespaced v4l2_camera instances feed the orchestrator and Foxglove. |
+| `/camera/{front,rear}/snapshot/compressed` | CompressedImage topics | Frozen pair used for the current scan. Preserve the original timestamps. |
+| `/robot/{scan,confirm,cancel,pause,resume,reset}` | Services | Orchestrator accepts or rejects commands promptly. Scan also handles rescan. |
+| `/solver/solve` | SolveCube service | Two compressed images in, success, message, detected facelets, confidence and ordered move strings out. |
+| `/solver/detect` | DetectCube service | Same perception path without solving, for preflight and final verification. |
+| `/motion/execute` | ExecuteMoves action | One goal with scan ID and complete move list. Return progress, completed moves, cancellation status and whether position is known. |
+| `/robot/state`, `/robot/progress` | Topics | Physical state, errors and progress for operators. |
+| `/cube/solution`, `/cube/state` | Topics | Immutable scan and plan, plus current estimated physical state and move progress. |
+| `/simulation/{play,pause,reset,next,previous,seek}` | Services | Preview controls owned by the visualizer. |
+| `/visualization/cube` | MarkerArray topic | Foxglove 3D markers in the cube frame. |
+| `/visualization/state`, `/visualization/progress` | Topics | Display mode and progress for the current preview or live execution. |
+
+Use sensor-compatible QoS and shallow queues for cameras. For latest state, solution and snapshots, consider reliable transient-local depth 1 with compatible subscribers. Explicitly invalidate stale retained plans. Never replay motion commands on reconnect.
+
+## Scan and execution rules
+
+1. On scan, assign a new scan ID and invalidate the previous plan. Wait for two fresh frames captured while the cube is stationary. Check age, timestamp skew and timeouts. Test that front and rear USB identities survive reboot.
+2. Call the solver asynchronously with the original compressed messages. Decode with cv_bridge into OpenCV BGR images in the solver. Avoid streaming raw video to the remote solver. Discard late responses from cancelled or superseded scans.
+3. Validate the detected state and replay the proposed moves in software. Reject unsupported moves before any motor moves. Enter READY for review. A solved cube with an empty solution is valid.
+4. Only explicit confirmation of a valid current plan can start execution. Check that the cube still matches the scan. Reject duplicate goals and stale confirmations. If several operators can confirm, bind confirmation to the displayed scan ID.
+5. Stop preview on confirmation and follow physical execution from move zero. Update estimated facelets once per completed move. Pause at a mechanically safe boundary. Cancel through the action and wait for the stop result. Require a new scan if position is uncertain.
+6. Capture fresh images after settling and verify the observed state before reporting SOLVED. A completed pulse train cannot prove that the motor or cube moved correctly.
+
+## Cube conventions
+
+- Use exactly 150 facelets in URFDLB order, 25 per face, row-major as viewed from outside. Letters refer to fixed center identities. Preserve the observed center-to-color mapping for rendering.
+- Use the following adjacent faces for each face’s top and right edges. Check camera transforms and external solver adapters against this convention.
+
+| Face | Top | Right |
+| --- | --- | --- |
+| U | B | R |
+| R | U | B |
+| F | U | R |
+| D | F | R |
+| L | U | F |
+| B | U | L |
+
+- Use ordered move tokens such as `R`, `U'`, `F2` and `Rw`. Clockwise is viewed from outside the moving face. Normalize solver-specific notation at the boundary. Validate 25 of each letter, fixed centers and piece legality where supported.
+- Test move/inverse pairs, four quarter turns, half turns, wide turns, orientation fixtures, serialization round trips and known scrambles. Include asymmetric cases that catch a mirrored rear view.
+- **Layer selection** — Each pusher controls how far the cube enters its paired rotator. The rotator turns 1, 2, 3 or 4 adjacent layers together, counting from the face nearest the rotator. Use one layer for an outer turn and the requested layer count for a wide turn. Never silently substitute an outer turn for a wide turn.
+
+## Hardware and visualization
+
+- Three steppers rotate cube faces and three push the cube into the rotators. X/Y/Z identify motor pairs only. The model omits physical axis directions and frame offsets.
+- The description uses mock hardware and declares no joint state interfaces. Pusher zero is retracted. The 50 mm stroke, effort and velocity limits are simulation placeholders. Calibrate each pusher’s four engagement depths before using them for physical turns.
+- Configure one shared `enable_pin` and per-joint `step_pin` and `dir_pin` in `src/solve18_bringup/config/gpio.yaml`. Use BCM GPIO numbers. Values of `-1` are unassigned and must be rejected before physical operation.
+- From the workspace root with ROS sourced, expand the model with `xacro src/solve18_description/urdf/solve18.urdf.xacro gpio_config:="$PWD/src/solve18_bringup/config/gpio.yaml"`. The `gpio_config` argument is required even for mock hardware.
+- Six TMC2209 STEP/DIR drivers are planned. The physical backend, pusher steps per meter, homing and travel limits remain to be implemented or verified. Keep pulse timing below the ROS orchestration layer.
+- Treat 200 full steps/rev, 1/8 microstepping, direct drive and a 250 ms quarter turn as provisional. Those assumptions imply 400 pulses per quarter turn and 1.6 kHz average. Verify motor ratings, gearing, microstep settings, GPIO mapping, direction, acceleration and timing under load before use.
+- Default development runs to simulated outputs. Keep drivers disabled through initialization. Avoid live actuation during routine builds or tests. Never auto-resume after faults or restart. Software cancel and the independent hardware emergency stop serve different purposes.
+- Keep the initial scan, preview state and estimated physical state separate. Preview must never advance physical progress. Reconcile live animation at move boundaries. Use stable marker namespaces and IDs. The visualizer can disconnect without driving or interrupting the motors.
+- Store exported Foxglove JSON layouts under `src/solve18_bringup/foxglove/`. Keep preview buttons distinct from physical controls. Test rescan during preview, confirm during preview, late solver replies, camera loss, cancellation, failed verification and dashboard reconnection with simulated hardware.
