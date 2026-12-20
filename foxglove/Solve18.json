@@ -1,0 +1,224 @@
+{
+  "configById": {
+    "Image!do9mcb": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {
+        "imageTopic": ""
+      }
+    },
+    "Image!2j2nek6": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {
+        "imageTopic": "/image_raw"
+      }
+    },
+    "3D!2v6eazb": {
+      "cameraState": {
+        "perspective": true,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {
+        "grid": {
+          "visible": true,
+          "drawBehind": false,
+          "instanceId": "651555d0-bd51-4668-9d8d-082a2631e51a",
+          "layerId": "foxglove.Grid",
+          "size": 10,
+          "divisions": 10,
+          "lineWidth": 1,
+          "color": "#248eff",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {}
+    },
+    "CallService!3ypnm8e": {
+      "requestPayload": "{}",
+      "layout": "vertical",
+      "timeoutSeconds": 10
+    },
+    "CallService!lwhyjs": {
+      "requestPayload": "{}",
+      "layout": "vertical",
+      "timeoutSeconds": 10
+    },
+    "CallService!45yog2i": {
+      "requestPayload": "{}",
+      "layout": "vertical",
+      "timeoutSeconds": 10,
+      "editingMode": true
+    },
+    "CallService!45jcnxt": {
+      "requestPayload": "{}",
+      "layout": "vertical",
+      "timeoutSeconds": 10
+    },
+    "CallService!2nwipeb": {
+      "requestPayload": "{}",
+      "layout": "vertical",
+      "timeoutSeconds": 10
+    },
+    "CallService!3l7p91j": {
+      "requestPayload": "{}",
+      "layout": "vertical",
+      "timeoutSeconds": 10
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "first": {
+      "first": "Image!do9mcb",
+      "second": "Image!2j2nek6",
+      "direction": "column"
+    },
+    "second": {
+      "first": {
+        "first": "3D!2v6eazb",
+        "second": {
+          "first": "CallService!3ypnm8e",
+          "second": {
+            "first": "CallService!lwhyjs",
+            "second": "CallService!3l7p91j",
+            "direction": "row"
+          },
+          "direction": "row",
+          "splitPercentage": 35.27357392316646
+        },
+        "direction": "column",
+        "splitPercentage": 73.17574511819116
+      },
+      "second": {
+        "first": "CallService!45yog2i",
+        "second": {
+          "first": "CallService!45jcnxt",
+          "second": "CallService!2nwipeb",
+          "direction": "column"
+        },
+        "direction": "column",
+        "splitPercentage": 35.5601233299075
+      },
+      "direction": "row",
+      "splitPercentage": 60.74964639321077
+    },
+    "direction": "row",
+    "splitPercentage": 26.43080124869927
+  }
+}
