@@ -68,20 +68,20 @@ Use relative names in nodes and set namespaces in launch files. The table gives 
 | `/camera_{1,2}/image_raw/compressed` | CompressedImage topics | The orchestrator subscribes with sensor data QoS and preserves original timestamps. The latest frames are independent. Pairing and freshness checks are planned. |
 | `/camera/{front,rear}/snapshot/compressed` | CompressedImage topics | Frozen pair used for the current scan. Preserve the original timestamps. |
 | `/robot/cancel` | std_srvs/srv/Trigger service | Planned orchestrator cancellation service. |
-| `/rescan` | std_srvs/srv/Trigger | Invalidate the old plan, send the latest images and wait for the solver. Both buttons reject requests while waiting for either downstream service. Use the single-threaded executor with reentrant button callbacks. |
-| `/confirm_and_execute` | std_srvs/srv/Trigger | Forward the stored solution once confirmed and return the controller’s acceptance response. Acceptance consumes the plan. |
+| `/solve18_orchestrator/rescan` | std_srvs/srv/Trigger | Invalidate the old plan, send the latest images and wait for the solver. Both buttons reject requests while waiting for either downstream service. Use the single-threaded executor with reentrant button callbacks. |
+| `/solve18_orchestrator/confirm_and_execute` | std_srvs/srv/Trigger | Forward the stored solution once confirmed and return the controller’s acceptance response. Acceptance consumes the plan. |
 | `/robot/{pause,resume,reset}` | Services | Planned operator commands. |
 | `/solve18_solver/solve` | solve18_interfaces/srv/SolveCube | The orchestrator client sends `camera_1_image` and `camera_2_image` as sensor_msgs/CompressedImage and expects a 150-character `cube_state` and whitespace-separated `solution` string. Only the interface and client are defined. The solver server is planned. |
 | `/solver/detect` | DetectCube service | Same perception path without solving, for preflight and final verification. |
 | `/solve18_controller/execute` | solve18_interfaces/srv/ExecuteSolution | Accepts a whitespace-separated `solution` field. The stub returns the default false response. |
 | `/solve18_controller/cancel` | std_srvs/srv/Trigger | Stub returning the default false response. |
 | `/robot/state`, `/robot/progress` | Topics | Physical state, errors and progress for operators. |
-| `/cube/solution`, `/cube/state` | Topics | Immutable scan and plan, plus current estimated physical state and move progress. |
+| `/cube_state`, `/solution` | std_msgs/msg/String topics | Each successful rescan publishes the solver’s cube state and solution once, including an empty solution for a solved cube. Live state and move progress are planned. |
 | `/simulation/{play,pause,reset,next,previous,seek}` | Services | Preview controls owned by the visualizer. |
 | `/visualization/cube` | MarkerArray topic | Foxglove 3D markers in the cube frame. |
 | `/visualization/state`, `/visualization/progress` | Topics | Display mode and progress for the current preview or live execution. |
 
-For orchestrator controls use Foxglove Service Call panels for `/rescan` and `/confirm_and_execute` with `{}`. Direct controller calls bypass the orchestrator busy check. No completion event is published. Before enabling physical motion, enforce scan verification and confirmation for all callers and report completion and position certainty.
+For orchestrator controls use Foxglove Service Call panels for `/solve18_orchestrator/rescan` and `/solve18_orchestrator/confirm_and_execute` with `{}`. Direct controller calls bypass the orchestrator busy check. No completion event is published. Before enabling physical motion, enforce scan verification and confirmation for all callers and report completion and position certainty.
 
 Use sensor-compatible QoS and shallow queues for cameras. For latest state, solution and snapshots, consider reliable transient-local depth 1 with compatible subscribers. Explicitly invalidate stale retained plans. Never replay motion commands on reconnect.
 

@@ -79,6 +79,8 @@ class Orchestrator(Node):
                 return response
             self.last_scanned_cube_state = result.cube_state
             self.last_solution = result.solution
+            self.cube_state_publisher.publish(String(data=result.cube_state))
+            self.solution_publisher.publish(String(data=result.solution))
             response.success = True
             response.message = result.solution or 'No moves required.'
         except Exception as error:
@@ -107,7 +109,8 @@ class Orchestrator(Node):
 
         self.busy_message = 'Waiting for the controller to accept the solution.'
         try:
-            result: ExecuteSolution.Response | None = await self.execute_client.call_async(execute_request)
+            result: ExecuteSolution.Response | None = await self.execute_client.call_async(
+                execute_request)
             if result is None:
                 self.last_solution = None
                 response.success = False
