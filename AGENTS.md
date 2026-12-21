@@ -44,15 +44,15 @@ For a focused change, use `colcon build --symlink-install --packages-up-to solve
 | `solve18_solver` | ament_python | Decode images, reconstruct and validate the cube, calculate a solution and verify it in software. |
 | `solve18_visualization` | ament_python | Render the cube, run preview playback and follow live motion. No physical control. |
 | `solve18_controller` | ament_cmake | Interpret move sequences, plan mechanical operations and manage execution, pause and cancellation. |
-| `solve18_hardware` | ament_cmake | Isolate pin mapping, step generation, motor enable and fault handling behind a replaceable hardware interface. |
-| `solve18_description` | ament_cmake | Geometry-free Xacro with six joints and mock ros2_control position commands only. |
+| `solve18_hardware` | ament_cmake | Builds the `solve18_hardware/Solve18Hardware` ros2_control plugin. GPIO, step generation, motor enable and fault handling are still pending. |
+| `solve18_description` | ament_cmake | Geometry-free Xacro with six position command interfaces and a selectable ros2_control hardware plugin. |
 | `solve18_bringup` | ament_cmake | Launch composition, deployment parameters and exported Foxglove layouts. |
 
 Use the existing singular `solve18_controller` package. If custom ROS types are needed, create `solve18_interfaces` with `ament_cmake` and rosidl. Keep message definitions independent of application code. If motion code is C++, share notation specifications and test vectors with the Python library.
 
 ## Deployment
 
-- After building and sourcing the overlay, run `ros2 launch solve18_bringup rpi.launch.py` to publish `/robot_description` with the installed `config/gpio.yaml`. Only `robot_state_publisher` starts. Cameras, orchestration, motion control and hardware are planned for the Raspberry Pi 5.
+- After building and sourcing the overlay, run `ros2 launch solve18_bringup rpi.launch.py` to publish `/robot_description` with the installed `config/gpio.yaml`. `robot_state_publisher` publishes the model and `ros2_control_node` starts the controller manager at 100 Hz with `solve18_hardware/Solve18Hardware`. No motion controller is spawned. Cameras and orchestration are planned.
 - `solve18_bringup/launch/laptop.launch.py` targets the workstation with the solver, visualizer and Foxglove Bridge. Keep large marker streams local to the dashboard when practical.
 - Keep the solver movable to the Pi or a Proxmox VM and the visualizer independently relocatable. Use ROS names, launch arguments and remappings. Keep hostnames, network addresses and USB device paths out of application logic. Run one active solver per service name.
 - For distributed testing, check matching interfaces, ROS domain, discovery and reachable peer addresses. Campus networking may limit multicast. Test actual service calls before relying on remote deployment.
@@ -108,7 +108,8 @@ Use sensor-compatible QoS and shallow queues for cameras. For latest state, solu
 ## Hardware and visualization
 
 - Three steppers rotate cube faces and three push the cube into the rotators. X/Y/Z identify motor pairs only. The model omits physical axis directions and frame offsets.
-- The description uses mock hardware and declares no joint state interfaces. Pusher zero is retracted. The 50 mm stroke, effort and velocity limits are simulation placeholders. Calibrate each pusher’s four engagement depths before using them for physical turns.
+- Standalone Xacro defaults to mock hardware. The Pi launch selects the Solve18 plugin, whose read and write callbacks currently perform no I/O. Neither configuration declares joint state interfaces. Pusher zero is retracted. The 50 mm stroke, effort and velocity limits are simulation placeholders. Calibrate each pusher’s four engagement depths before using them for physical turns.
+- `src/solve18_bringup/config/pusher_positions.yaml` contains example absolute extensions in meters for 1–4 layers, indexed by joint name and then layer count minus one. The planned `motion` controller will select a position and send it to the hardware interface. The current launch does not load this file.
 - Configure one shared `enable_pin` and per-joint `step_pin` and `dir_pin` in `src/solve18_bringup/config/gpio.yaml`. Use BCM GPIO numbers. Values of `-1` are unassigned and must be rejected before physical operation.
 - From the workspace root with ROS sourced, expand the model with `xacro src/solve18_description/urdf/solve18.urdf.xacro gpio_config:="$PWD/src/solve18_bringup/config/gpio.yaml"`. The `gpio_config` argument is required even for mock hardware.
 - Six TMC2209 STEP/DIR drivers are planned. The physical backend, pusher steps per meter, homing and travel limits remain to be implemented or verified. Keep pulse timing below the ROS orchestration layer.

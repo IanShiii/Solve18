@@ -1,13 +1,12 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="solve18">
-  <!-- Mock travel only. Zero is retracted, positive travel is toward the rotator. -->
+  <xacro:arg name="hardware_plugin" default="mock_components/GenericSystem"/>
   <xacro:arg name="pusher_stroke_m" default="0.05"/>
   <xacro:property name="gpio_path" value="$(arg gpio_config)"/>
   <xacro:property name="gpio" value="${xacro.load_yaml(gpio_path)}"/>
 
   <link name="base_link"/>
 
-  <!-- Pusher effort and velocity limits are simulation placeholders. -->
   <link name="rotator_x"/>
   <joint name="rotator_x_joint" type="continuous">
     <parent link="base_link"/>
@@ -49,7 +48,7 @@
 
   <ros2_control name="Solve18" type="system">
     <hardware>
-      <plugin>mock_components/GenericSystem</plugin>
+      <plugin>$(arg hardware_plugin)</plugin>
       <param name="enable_pin">${gpio['enable_pin']}</param>
     </hardware>
 

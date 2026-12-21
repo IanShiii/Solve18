@@ -1,0 +1,8 @@
+<library path="solve18_hardware">
+  <class
+    name="solve18_hardware/Solve18Hardware"
+    type="solve18_hardware::Solve18Hardware"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>Solve18 system interface.</description>
+  </class>
+</library>
