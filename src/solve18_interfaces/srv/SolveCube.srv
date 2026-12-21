@@ -1,0 +1,7 @@
+sensor_msgs/CompressedImage camera_1_image
+sensor_msgs/CompressedImage camera_2_image
+---
+# 150 facelets in URFDLB order, row-major within each face.
+string cube_state
+# Whitespace-separated moves.
+string solution

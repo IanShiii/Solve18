@@ -33,4 +33,8 @@ def generate_launch_description():
             executable='spawner',
             arguments=['solve18_controller']
         ),
+        Node(
+            package='solve18_orchestrator',
+            executable='solve18_orchestrator',
+        )
     ])

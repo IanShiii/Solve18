@@ -87,6 +87,7 @@ void Solve18Controller::on_cancel(
 controller_interface::return_type Solve18Controller::update(
   const rclcpp::Time &, const rclcpp::Duration & period)
 {
+  (void)period;
   return controller_interface::return_type::OK;
 }
 

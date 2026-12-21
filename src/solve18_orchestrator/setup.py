@@ -15,7 +15,7 @@ setup(
     zip_safe=True,
     maintainer='ian',
     maintainer_email='ianshi1026@gmail.com',
-    description='TODO: Package description',
+    description='Solve18 scan and execution orchestrator.',
     license='TODO: License declaration',
     extras_require={
         'test': [
@@ -24,6 +24,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'solve18_orchestrator = solve18_orchestrator.solve18_orchestrator:main',
         ],
     },
 )

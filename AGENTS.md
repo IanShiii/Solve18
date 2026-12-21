@@ -40,20 +40,21 @@ For a focused change, use `colcon build --symlink-install --packages-up-to solve
 | Package | Build type | Responsibility |
 | --- | --- | --- |
 | `solve18_core` | ament_python | Shared cube state, notation, permutations, validation and solver adapters. No ROS node or hardware dependencies. |
-| `solve18_orchestrator` | ament_python | The orchestrator owns image buffering, scan identity, operator commands, robot state and action feedback. |
+| `solve18_orchestrator` | ament_python | The orchestrator stores the latest compressed images, requests a solution on rescan and forwards explicit confirmation. It rejects competing button requests while awaiting a reply. Cancellation handling is planned. |
 | `solve18_solver` | ament_python | Decode images, reconstruct and validate the cube, calculate a solution and verify it in software. |
 | `solve18_visualization` | ament_python | Render the cube, run preview playback and follow live motion. No physical control. |
-| `solve18_controller` | ament_cmake | The Solve18Controller template claims six position interfaces and logs incoming moves. Parsing, planning, execution, pause and cancellation are planned. |
+| `solve18_controller` | ament_cmake | Solve18Controller claims six position interfaces. Execution and cancellation callbacks are stubs. Motion planning, physical execution and pause are planned. |
+| `solve18_interfaces` | ament_cmake | Shared ROS service definitions for ExecuteSolution and SolveCube. |
 | `solve18_hardware` | ament_cmake | Builds the `solve18_hardware/Solve18Hardware` ros2_control plugin. GPIO, step generation, motor enable and fault handling are still pending. |
 | `solve18_description` | ament_cmake | Geometry-free Xacro with six position command interfaces and a selectable ros2_control hardware plugin. |
 | `solve18_bringup` | ament_cmake | Launch composition, deployment parameters and exported Foxglove layouts. |
 
-Use the existing singular `solve18_controller` package. If custom ROS types are needed, create `solve18_interfaces` with `ament_cmake` and rosidl. Keep message definitions independent of application code. If motion code is C++, share notation specifications and test vectors with the Python library.
+Use the existing singular `solve18_controller` package. Define custom ROS types in `solve18_interfaces` with `ament_cmake` and rosidl. Keep message definitions independent of application code. If motion code is C++, share notation specifications and test vectors with the Python library.
 
 ## Deployment
 
-- After building and sourcing the overlay, run `ros2 launch solve18_bringup rpi.launch.py` to publish `/robot_description` with the installed `config/gpio.yaml`. `robot_state_publisher` publishes the model and `ros2_control_node` starts the controller manager at 100 Hz with `solve18_hardware/Solve18Hardware`. The spawner loads and activates `solve18_controller/Solve18Controller` as `solve18_controller`. Its update loop writes no commands. Cameras and orchestration are planned.
-- `solve18_bringup/launch/laptop.launch.py` targets the workstation with the solver, visualizer and Foxglove Bridge. Keep large marker streams local to the dashboard when practical.
+- After building and sourcing the overlay, run `ros2 launch solve18_bringup rpi.launch.py` to publish `/robot_description` with the installed `config/gpio.yaml`. `robot_state_publisher` publishes the model and `ros2_control_node` starts the controller manager at 100 Hz with `solve18_hardware/Solve18Hardware`. The spawner loads and activates `solve18_controller/Solve18Controller` as `solve18_controller`. Its update loop writes no commands. This launch also starts the orchestrator template. Run `ros2 run solve18_orchestrator solve18_orchestrator` separately only when the launch is stopped. Camera drivers are planned.
+- Run `ros2 launch solve18_bringup laptop.launch.py` on the workstation to start Foxglove Bridge only. Open Foxglove separately and connect to `ws://127.0.0.1:8765`. The `address` and `port` launch arguments override the local defaults. Launching the solver and visualizer is planned.
 - Keep the solver movable to the Pi or a Proxmox VM and the visualizer independently relocatable. Use ROS names, launch arguments and remappings. Keep hostnames, network addresses and USB device paths out of application logic. Run one active solver per service name.
 - For distributed testing, check matching interfaces, ROS domain, discovery and reachable peer addresses. Campus networking may limit multicast. Test actual service calls before relying on remote deployment.
 - Use simulated hardware and recorded image pairs for development. Keep physical motion local and independent of dashboard refreshes or network timing.
@@ -64,18 +65,23 @@ Use relative names in nodes and set namespaces in launch files. The table gives 
 
 | Interface | Kind | Behavior |
 | --- | --- | --- |
-| `/camera/{front,rear}/image_raw/compressed` | CompressedImage topics | Two namespaced v4l2_camera instances feed the orchestrator and Foxglove. |
+| `/camera_{1,2}/image_raw/compressed` | CompressedImage topics | The orchestrator subscribes with sensor data QoS and preserves original timestamps. The latest frames are independent. Pairing and freshness checks are planned. |
 | `/camera/{front,rear}/snapshot/compressed` | CompressedImage topics | Frozen pair used for the current scan. Preserve the original timestamps. |
-| `/robot/{scan,confirm,cancel,pause,resume,reset}` | Services | Orchestrator accepts or rejects commands promptly. Scan also handles rescan. |
-| `/solver/solve` | SolveCube service | Two compressed images in, success, message, detected facelets, confidence and ordered move strings out. |
+| `/robot/cancel` | std_srvs/srv/Trigger service | Planned orchestrator cancellation service. |
+| `/rescan` | std_srvs/srv/Trigger | Invalidate the old plan, send the latest images and wait for the solver. Both buttons reject requests while waiting for either downstream service. Use the single-threaded executor with reentrant button callbacks. |
+| `/confirm_and_execute` | std_srvs/srv/Trigger | Forward the stored solution once confirmed and return the controller’s acceptance response. Acceptance consumes the plan. |
+| `/robot/{pause,resume,reset}` | Services | Planned operator commands. |
+| `/solve18_solver/solve` | solve18_interfaces/srv/SolveCube | The orchestrator client sends `camera_1_image` and `camera_2_image` as sensor_msgs/CompressedImage and expects a 150-character `cube_state` and whitespace-separated `solution` string. Only the interface and client are defined. The solver server is planned. |
 | `/solver/detect` | DetectCube service | Same perception path without solving, for preflight and final verification. |
-| `/solutions` | std_msgs/msg/String topic | The active controller logs incoming notation strings. The template uses volatile QoS and does not execute moves. |
-| `/motion/execute` | ExecuteMoves action | Planned. One goal with scan ID and complete move list. Return progress, completed moves, cancellation status and whether position is known. |
+| `/solve18_controller/execute` | solve18_interfaces/srv/ExecuteSolution | Accepts a whitespace-separated `solution` field. The stub returns the default false response. |
+| `/solve18_controller/cancel` | std_srvs/srv/Trigger | Stub returning the default false response. |
 | `/robot/state`, `/robot/progress` | Topics | Physical state, errors and progress for operators. |
 | `/cube/solution`, `/cube/state` | Topics | Immutable scan and plan, plus current estimated physical state and move progress. |
 | `/simulation/{play,pause,reset,next,previous,seek}` | Services | Preview controls owned by the visualizer. |
 | `/visualization/cube` | MarkerArray topic | Foxglove 3D markers in the cube frame. |
 | `/visualization/state`, `/visualization/progress` | Topics | Display mode and progress for the current preview or live execution. |
+
+For orchestrator controls use Foxglove Service Call panels for `/rescan` and `/confirm_and_execute` with `{}`. Direct controller calls bypass the orchestrator busy check. No completion event is published. Before enabling physical motion, enforce scan verification and confirmation for all callers and report completion and position certainty.
 
 Use sensor-compatible QoS and shallow queues for cameras. For latest state, solution and snapshots, consider reliable transient-local depth 1 with compatible subscribers. Explicitly invalidate stale retained plans. Never replay motion commands on reconnect.
 
@@ -84,8 +90,8 @@ Use sensor-compatible QoS and shallow queues for cameras. For latest state, solu
 1. On scan, assign a new scan ID and invalidate the previous plan. Wait for two fresh frames captured while the cube is stationary. Check age, timestamp skew and timeouts. Test that front and rear USB identities survive reboot.
 2. Call the solver asynchronously with the original compressed messages. Decode with cv_bridge into OpenCV BGR images in the solver. Avoid streaming raw video to the remote solver. Discard late responses from cancelled or superseded scans.
 3. Validate the detected state and replay the proposed moves in software. Reject unsupported moves before any motor moves. Enter READY for review. A solved cube with an empty solution is valid.
-4. Only explicit confirmation of a valid current plan can start execution. Check that the cube still matches the scan. Reject duplicate goals and stale confirmations. If several operators can confirm, bind confirmation to the displayed scan ID.
-5. Stop preview on confirmation and follow physical execution from move zero. Update estimated facelets once per completed move. Pause at a mechanically safe boundary. Cancel through the action and wait for the stop result. Require a new scan if position is uncertain.
+4. Only explicit confirmation of a valid current plan can start execution. Check that the cube still matches the scan. Reject duplicate execution requests and stale confirmations. If several operators can confirm, bind confirmation to the displayed scan ID.
+5. Stop preview on confirmation and follow physical execution from move zero. Update estimated facelets once per completed move. Pause at a mechanically safe boundary. Call the cancel service and confirm the physical stop before continuing. Require a new scan if position is uncertain.
 6. Capture fresh images after settling and verify the observed state before reporting SOLVED. A completed pulse train cannot prove that the motor or cube moved correctly.
 
 ## Cube conventions
