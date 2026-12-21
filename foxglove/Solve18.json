@@ -42,7 +42,7 @@
       },
       "synchronize": false,
       "imageMode": {
-        "imageTopic": ""
+        "imageTopic": "/camera_1/image_raw/compressed"
       }
     },
     "Image!2j2nek6": {
@@ -87,7 +87,7 @@
       },
       "synchronize": false,
       "imageMode": {
-        "imageTopic": "/image_raw"
+        "imageTopic": "/camera_2/image_raw/compressed"
       }
     },
     "3D!2v6eazb": {
@@ -106,7 +106,15 @@
         ],
         "fovy": 45,
         "near": 0.5,
-        "far": 5000
+        "far": 5000,
+        "distance": 20,
+        "phi": 60,
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "thetaOffset": 60
       },
       "followMode": "follow-pose",
       "scene": {},
@@ -148,33 +156,36 @@
     },
     "CallService!3ypnm8e": {
       "requestPayload": "{}",
-      "layout": "vertical",
+      "layout": "horizontal",
       "timeoutSeconds": 10
     },
     "CallService!lwhyjs": {
       "requestPayload": "{}",
-      "layout": "vertical",
+      "layout": "horizontal",
       "timeoutSeconds": 10
     },
     "CallService!45yog2i": {
       "requestPayload": "{}",
-      "layout": "vertical",
+      "layout": "horizontal",
       "timeoutSeconds": 10,
-      "editingMode": true
+      "editingMode": true,
+      "serviceName": "/solve18_orchestrator/rescan"
     },
     "CallService!45jcnxt": {
       "requestPayload": "{}",
-      "layout": "vertical",
-      "timeoutSeconds": 10
+      "layout": "horizontal",
+      "timeoutSeconds": 10,
+      "serviceName": "/solve18_orchestrator/confirm_and_execute"
     },
     "CallService!2nwipeb": {
       "requestPayload": "{}",
-      "layout": "vertical",
-      "timeoutSeconds": 10
+      "layout": "horizontal",
+      "timeoutSeconds": 10,
+      "serviceName": "/solve18_controller/cancel"
     },
     "CallService!3l7p91j": {
       "requestPayload": "{}",
-      "layout": "vertical",
+      "layout": "horizontal",
       "timeoutSeconds": 10
     }
   },
