@@ -73,14 +73,15 @@ controller_interface::CallbackReturn Solve18Controller::on_cleanup(
 void Solve18Controller::on_execute(
   ExecuteSolution::Request::SharedPtr request, ExecuteSolution::Response::SharedPtr response)
 {
-
+  (void)request;
+  (void)response;
 }
 
 void Solve18Controller::on_cancel(
   Trigger::Request::SharedPtr,
   Trigger::Response::SharedPtr response)
 {
-  
+  (void)response;
 }
 
 controller_interface::return_type Solve18Controller::update(
