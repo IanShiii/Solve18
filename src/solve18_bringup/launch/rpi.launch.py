@@ -7,7 +7,11 @@ import xacro
 
 def generate_launch_description():
     model = get_package_share_path('solve18_description') / 'urdf' / 'solve18.urdf.xacro'
-    gpio = get_package_share_path('solve18_bringup') / 'config' / 'gpio.yaml'
+
+    config = get_package_share_path('solve18_bringup') / 'config'
+    gpio = config / 'gpio.yaml'
+    ros2_controllers = config / 'ros2_controllers.yaml'
+
     description = xacro.process(str(model), mappings={
         'gpio_config': str(gpio),
         'hardware_plugin': 'solve18_hardware/Solve18Hardware',
@@ -22,6 +26,11 @@ def generate_launch_description():
         Node(
             package='controller_manager',
             executable='ros2_control_node',
-            parameters=[{'update_rate': 100}],
+            parameters=[ros2_controllers],
+        ),
+        Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=['solve18_controller']
         ),
     ])

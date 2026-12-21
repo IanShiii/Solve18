@@ -1,0 +1,8 @@
+<library path="solve18_controller">
+  <class
+    name="solve18_controller/Solve18Controller"
+    type="solve18_controller::Solve18Controller"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>Solve18 cube motion controller template.</description>
+  </class>
+</library>

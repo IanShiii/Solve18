@@ -1,0 +1,14 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    solve18_controller:
+      type: solve18_controller/Solve18Controller
+
+solve18_controller:
+  ros__parameters:
+    pusher_positions_m:
+      one_layer: 0.01
+      two_layers: 0.02
+      three_layers: 0.03
+      four_layers: 0.04
