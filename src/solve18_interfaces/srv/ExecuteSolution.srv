@@ -1,0 +1,6 @@
+# Whitespace-separated cube moves, e.g. R U R' U'
+string solution
+---
+# Success means the controller accepted the request.
+bool success
+string message

@@ -10,7 +10,8 @@ find_package(controller_interface REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
-find_package(std_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
+find_package(solve18_interfaces REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED src/solve18_controller.cpp)
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
@@ -23,7 +24,8 @@ ament_target_dependencies(${PROJECT_NAME}
   pluginlib
   rclcpp
   rclcpp_lifecycle
-  std_msgs
+  std_srvs
+  solve18_interfaces
 )
 
 pluginlib_export_plugin_description_file(controller_interface solve18_controller.xml)
@@ -36,7 +38,7 @@ install(TARGETS ${PROJECT_NAME}
   RUNTIME DESTINATION bin
 )
 ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
-ament_export_dependencies(controller_interface pluginlib rclcpp rclcpp_lifecycle std_msgs)
+ament_export_dependencies(controller_interface pluginlib rclcpp rclcpp_lifecycle std_srvs solve18_interfaces)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

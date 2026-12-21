@@ -1,11 +1,13 @@
 #pragma once
 
-#include <array>
+#include <chrono>
+#include <mutex>
 
 #include "controller_interface/controller_interface.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/state.hpp"
-#include "std_msgs/msg/string.hpp"
+#include "std_srvs/srv/trigger.hpp"
+#include "solve18_interfaces/srv/execute_solution.hpp"
 
 namespace solve18_controller
 {
@@ -19,23 +21,26 @@ public:
   controller_interface::CallbackReturn on_init() override;
   controller_interface::CallbackReturn on_configure(
     const rclcpp_lifecycle::State & previous_state) override;
-  controller_interface::CallbackReturn on_activate(
-    const rclcpp_lifecycle::State & previous_state) override;
-  controller_interface::CallbackReturn on_deactivate(
+  controller_interface::CallbackReturn on_cleanup(
     const rclcpp_lifecycle::State & previous_state) override;
 
   controller_interface::return_type update(
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
 private:
-  void on_solution(std_msgs::msg::String::ConstSharedPtr message);
+  using ExecuteSolution = solve18_interfaces::srv::ExecuteSolution;
+  using Trigger = std_srvs::srv::Trigger;
+
+  void on_execute(ExecuteSolution::Request::SharedPtr request, ExecuteSolution::Response::SharedPtr response);
+  void on_cancel(Trigger::Request::SharedPtr, Trigger::Response::SharedPtr response);
 
   double pusher_position_1_layer_m_ = 0.0;
   double pusher_position_2_layers_m_ = 0.0;
   double pusher_position_3_layers_m_ = 0.0;
   double pusher_position_4_layers_m_ = 0.0;
 
-  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr solution_subscription_;
+  rclcpp::Service<ExecuteSolution>::SharedPtr execute_service_;
+  rclcpp::Service<Trigger>::SharedPtr cancel_service_;
 };
 
 }  // namespace solve18_controller

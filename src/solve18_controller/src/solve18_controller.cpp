@@ -1,7 +1,5 @@
 #include "solve18_controller/solve18_controller.hpp"
 
-#include <cmath>
-
 #include "pluginlib/class_list_macros.hpp"
 
 namespace solve18_controller
@@ -52,36 +50,42 @@ controller_interface::CallbackReturn Solve18Controller::on_configure(
     get_node()->get_parameter(three_layers_position_m_parameter).as_double();
   pusher_position_4_layers_m_ =
     get_node()->get_parameter(four_layers_position_m_parameter).as_double();
+
+  using std::placeholders::_1;
+  using std::placeholders::_2;
+
+  execute_service_ = get_node()->create_service<ExecuteSolution>(
+    "~/execute", std::bind(&Solve18Controller::on_execute, this, _1, _2));
+  cancel_service_ = get_node()->create_service<Trigger>(
+    "~/cancel", std::bind(&Solve18Controller::on_cancel, this, _1, _2));
+
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
-controller_interface::CallbackReturn Solve18Controller::on_activate(
+controller_interface::CallbackReturn Solve18Controller::on_cleanup(
   const rclcpp_lifecycle::State &)
 {
-  solution_subscription_ = get_node()->create_subscription<std_msgs::msg::String>(
-    "/solutions",
-    rclcpp::QoS(1),
-    [this](std_msgs::msg::String::ConstSharedPtr message) {on_solution(message);});
+  execute_service_.reset();
+  cancel_service_.reset();
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
-controller_interface::CallbackReturn Solve18Controller::on_deactivate(
-  const rclcpp_lifecycle::State &)
+void Solve18Controller::on_execute(
+  ExecuteSolution::Request::SharedPtr request, ExecuteSolution::Response::SharedPtr response)
 {
-  solution_subscription_.reset();
-  return controller_interface::CallbackReturn::SUCCESS;
+
 }
 
-void Solve18Controller::on_solution(std_msgs::msg::String::ConstSharedPtr message)
+void Solve18Controller::on_cancel(
+  Trigger::Request::SharedPtr,
+  Trigger::Response::SharedPtr response)
 {
-  // TODO: Validate the complete sequence and hand the plan to the update loop.
-  RCLCPP_INFO(get_node()->get_logger(), "Received moves: %s", message->data.c_str());
+  
 }
 
 controller_interface::return_type Solve18Controller::update(
-  const rclcpp::Time &, const rclcpp::Duration &)
+  const rclcpp::Time &, const rclcpp::Duration & period)
 {
-  // TODO: Advance the confirmed plan and write position targets to command_interfaces_.
   return controller_interface::return_type::OK;
 }
 
