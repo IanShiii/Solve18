@@ -111,7 +111,7 @@ class Visualizer(Node):
             self.playback_timer.cancel()
             return Trigger.Response(success=True, message='Preview paused.')
         if self.cube_state is None or not self.moves:
-            return Trigger.Response(success=False, message='No moves to preview.')
+            return Trigger.Response(success=False, message='No cube state provided or no moves to preview.')
         if self.move_index == len(self.moves):
             self.show_move(0)
         self.start_ns = self.get_clock().now().nanoseconds - self.elapsed_ns
