@@ -92,8 +92,15 @@
     },
     "3D!2v6eazb": {
       "cameraState": {
+        "distance": 20,
         "perspective": true,
+        "phi": 60,
         "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
           0,
           0,
           0
@@ -104,25 +111,22 @@
           0,
           1
         ],
+        "thetaOffset": 60,
         "fovy": 45,
         "near": 0.5,
-        "far": 5000,
-        "distance": 20,
-        "phi": 60,
-        "targetOffset": [
-          0,
-          0,
-          0
-        ],
-        "thetaOffset": 60
+        "far": 5000
       },
       "followMode": "follow-pose",
       "scene": {},
       "transforms": {},
-      "topics": {},
+      "topics": {
+        "/solve18_visualizer/marker_array": {
+          "visible": true
+        }
+      },
       "layers": {
         "grid": {
-          "visible": true,
+          "visible": false,
           "drawBehind": false,
           "instanceId": "651555d0-bd51-4668-9d8d-082a2631e51a",
           "layerId": "foxglove.Grid",
@@ -157,36 +161,48 @@
     "CallService!3ypnm8e": {
       "requestPayload": "{}",
       "layout": "horizontal",
-      "timeoutSeconds": 10
+      "timeoutSeconds": 10,
+      "serviceName": "/solve18_visualizer/rewind",
+      "foxglovePanelTitle": "Rewind",
+      "editingMode": true
     },
     "CallService!lwhyjs": {
       "requestPayload": "{}",
       "layout": "horizontal",
-      "timeoutSeconds": 10
+      "timeoutSeconds": 10,
+      "foxglovePanelTitle": "Play/Pause",
+      "serviceName": "/solve18_visualizer/play_pause",
+      "editingMode": true
     },
     "CallService!45yog2i": {
       "requestPayload": "{}",
       "layout": "horizontal",
       "timeoutSeconds": 10,
       "editingMode": true,
-      "serviceName": "/solve18_orchestrator/rescan"
+      "serviceName": "/solve18_orchestrator/rescan",
+      "foxglovePanelTitle": "Rescan"
     },
     "CallService!45jcnxt": {
       "requestPayload": "{}",
       "layout": "horizontal",
       "timeoutSeconds": 10,
-      "serviceName": "/solve18_orchestrator/confirm_and_execute"
+      "serviceName": "/solve18_orchestrator/confirm_and_execute",
+      "foxglovePanelTitle": "Confirm and Execute"
     },
     "CallService!2nwipeb": {
       "requestPayload": "{}",
       "layout": "horizontal",
       "timeoutSeconds": 10,
-      "serviceName": "/solve18_controller/cancel"
+      "serviceName": "/solve18_controller/cancel",
+      "foxglovePanelTitle": "Cancel"
     },
     "CallService!3l7p91j": {
       "requestPayload": "{}",
       "layout": "horizontal",
-      "timeoutSeconds": 10
+      "timeoutSeconds": 10,
+      "foxglovePanelTitle": "Fast Forward",
+      "serviceName": "/solve18_visualizer/fast_forward",
+      "editingMode": true
     }
   },
   "globalVariables": {},
