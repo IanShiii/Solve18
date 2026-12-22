@@ -42,7 +42,7 @@ For a focused change, use `colcon build --symlink-install --packages-up-to solve
 | `solve18_core` | ament_python | Shared cube state, notation, permutations, validation and solver adapters. No ROS node or hardware dependencies. |
 | `solve18_orchestrator` | ament_python | The orchestrator stores the latest compressed images, requests a solution on rescan and forwards explicit confirmation. It rejects competing button requests while awaiting a reply. Cancellation handling is planned. |
 | `solve18_solver` | ament_python | Decode images, reconstruct and validate the cube, calculate a solution and verify it in software. |
-| `solve18_visualization` | ament_python | Render the cube, run preview playback and follow live motion. No physical control. |
+| `solve18_visualization` | ament_python | The visualizer renders scans and animates preview turns using solve18_core. Live motion tracking is planned. No physical control. |
 | `solve18_controller` | ament_cmake | Solve18Controller claims six position interfaces. Execution and cancellation callbacks are stubs. Motion planning, physical execution and pause are planned. |
 | `solve18_interfaces` | ament_cmake | Shared ROS service definitions for ExecuteSolution and SolveCube. |
 | `solve18_hardware` | ament_cmake | Builds the `solve18_hardware/Solve18Hardware` ros2_control plugin. GPIO, step generation, motor enable and fault handling are still pending. |
@@ -54,7 +54,7 @@ Use the existing singular `solve18_controller` package. Define custom ROS types 
 ## Deployment
 
 - After building and sourcing the overlay, run `ros2 launch solve18_bringup rpi.launch.py` to publish `/robot_description` with the installed `config/gpio.yaml`. `robot_state_publisher` publishes the model and `ros2_control_node` starts the controller manager at 100 Hz with `solve18_hardware/Solve18Hardware`. The spawner loads and activates `solve18_controller/Solve18Controller` as `solve18_controller`. Its update loop writes no commands. This launch also starts the orchestrator template. Run `ros2 run solve18_orchestrator solve18_orchestrator` separately only when the launch is stopped. Camera drivers are planned.
-- Run `ros2 launch solve18_bringup laptop.launch.py` on the workstation to start Foxglove Bridge only. Open Foxglove separately and connect to `ws://127.0.0.1:8765`. The `address` and `port` launch arguments override the local defaults. Launching the solver and visualizer is planned.
+- Run `ros2 launch solve18_bringup laptop.launch.py` on the workstation to start Foxglove Bridge and the `solve18_visualizer` node. Open Foxglove separately and connect to `ws://127.0.0.1:8765`. Import `foxglove/Solve18.json` or select the `cube` frame and `/solve18_visualizer/marker_array` in a 3D panel. For standalone preview, run `ros2 run solve18_visualization visualizer` before rescanning so it receives both volatile topics.
 - Keep the solver movable to the Pi or a Proxmox VM and the visualizer independently relocatable. Use ROS names, launch arguments and remappings. Keep hostnames, network addresses and USB device paths out of application logic. Run one active solver per service name.
 - For distributed testing, check matching interfaces, ROS domain, discovery and reachable peer addresses. Campus networking may limit multicast. Test actual service calls before relying on remote deployment.
 - Use simulated hardware and recorded image pairs for development. Keep physical motion local and independent of dashboard refreshes or network timing.
@@ -76,10 +76,10 @@ Use relative names in nodes and set namespaces in launch files. The table gives 
 | `/solve18_controller/execute` | solve18_interfaces/srv/ExecuteSolution | Accepts a whitespace-separated `solution` field. The stub returns the default false response. |
 | `/solve18_controller/cancel` | std_srvs/srv/Trigger | Stub returning the default false response. |
 | `/robot/state`, `/robot/progress` | Topics | Physical state, errors and progress for operators. |
-| `/cube_state`, `/solution` | std_msgs/msg/String topics | Each successful rescan publishes the solver’s cube state and solution once, including an empty solution for a solved cube. Live state and move progress are planned. |
-| `/simulation/{play,pause,reset,next,previous,seek}` | Services | Preview controls owned by the visualizer. |
-| `/visualization/cube` | MarkerArray topic | Foxglove 3D markers in the cube frame. |
-| `/visualization/state`, `/visualization/progress` | Topics | Display mode and progress for the current preview or live execution. |
+| `/solve18_orchestrator/cube_state`, `/solve18_orchestrator/solution` | std_msgs/msg/String topics | Each successful rescan publishes the solver’s cube state and solution once, including an empty solution for a solved cube. Live state and move progress are planned. |
+| `/solve18_visualizer/{rewind,play_pause,fast_forward}` | std_srvs/srv/Trigger services | Play/pause animates each move over 0.5 seconds and can pause mid-turn. Play after completion restarts from the scan. Rewind and fast forward pause and step to the previous or next move boundary. |
+| `/solve18_visualizer/marker_array` | visualization_msgs/msg/MarkerArray topic | Scans and preview frames show a body and 150 stickers with a move label during and after playback in the `cube` frame with transient-local depth 1. Bad counts or centers leave the last valid display intact. |
+| `/visualization/state`, `/visualization/progress` | Topics | Planned display mode and progress for the current preview or live execution. |
 
 For orchestrator controls use Foxglove Service Call panels for `/solve18_orchestrator/rescan` and `/solve18_orchestrator/confirm_and_execute` with `{}`. Direct controller calls bypass the orchestrator busy check. No completion event is published. Before enabling physical motion, enforce scan verification and confirmation for all callers and report completion and position certainty.
 
@@ -123,4 +123,6 @@ Use sensor-compatible QoS and shallow queues for cameras. For latest state, solu
 - Treat 200 full steps/rev, 1/8 microstepping, direct drive and a 250 ms quarter turn as provisional. Those assumptions imply 400 pulses per quarter turn and 1.6 kHz average. Verify motor ratings, gearing, microstep settings, GPIO mapping, direction, acceleration and timing under load before use.
 - Default development runs to simulated outputs. Keep drivers disabled through initialization. Avoid live actuation during routine builds or tests. Never auto-resume after faults or restart. Software cancel and the independent hardware emergency stop serve different purposes.
 - Keep the initial scan, preview state and estimated physical state separate. Preview must never advance physical progress. Reconcile live animation at move boundaries. Use stable marker namespaces and IDs. The visualizer can disconnect without driving or interrupting the motors.
-- Store exported Foxglove JSON layouts under `src/solve18_bringup/foxglove/`. Keep preview buttons distinct from physical controls. Test rescan during preview, confirm during preview, late solver replies, camera loss, cancellation, failed verification and dashboard reconnection with simulated hardware.
+- Publish the scan before its solution. A new scan resets playback and clears the previous moves. Preview supports outer turns and wide turns such as `Rw`, `2Rw`, `3Rw` and `4Rw`, with prime or half-turn suffixes. Unsupported tokens disable playback for that solution.
+- The scan display uses +X right, +Y back, +Z up and one display meter per sticker pitch. URFDLB maps to white, red, green, yellow, orange and blue until the scan includes a color mapping.
+- Store new exported Foxglove JSON layouts under `src/solve18_bringup/foxglove/`. Keep preview buttons distinct from physical controls. Test rescan during preview, confirm during preview, late solver replies, camera loss, cancellation, failed verification and dashboard reconnection with simulated hardware.
