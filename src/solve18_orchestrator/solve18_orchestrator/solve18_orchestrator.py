@@ -28,8 +28,8 @@ class Orchestrator(Node):
             CompressedImage, 'camera_2/image_raw/compressed',
             self.on_camera_2_image, qos_profile_sensor_data)
 
-        self.cube_state_publisher = self.create_publisher(String, 'cube_state', 10)
-        self.solution_publisher = self.create_publisher(String, 'solution', 10)
+        self.cube_state_publisher = self.create_publisher(String, '~/cube_state', 10)
+        self.solution_publisher = self.create_publisher(String, '~/solution', 10)
 
         self.solve_client = self.create_client(SolveCube, 'solve18_solver/solve')
         self.execute_client = self.create_client(ExecuteSolution, 'solve18_controller/execute')
