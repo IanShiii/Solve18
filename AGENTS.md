@@ -33,16 +33,15 @@ colcon test --event-handlers console_direct+
 colcon test-result --verbose
 ```
 
-For a focused change, use `colcon build --symlink-install --packages-up-to solve18_core` and `colcon test --packages-select solve18_core`, substituting the affected package. Rebuild and test consumers after changing shared code or interfaces. Re-source the overlay in each new terminal. Report what ran, any failures, and what still requires hardware. Generated lint tests alone do not establish that the robot works.
+For a focused change, use `colcon build --symlink-install --packages-up-to solve18_visualization` and `colcon test --packages-select solve18_visualization`, substituting the affected package. Rebuild and test consumers after changing shared code or interfaces. Re-source the overlay in each new terminal. Report what ran, any failures, and what still requires hardware. Generated lint tests alone do not establish that the robot works.
 
 ## Package boundaries
 
 | Package | Build type | Responsibility |
 | --- | --- | --- |
-| `solve18_core` | ament_python | Shared cube state, notation, permutations, validation and solver adapters. No ROS node or hardware dependencies. |
 | `solve18_orchestrator` | ament_python | The orchestrator stores the latest compressed images, requests a solution on rescan and forwards explicit confirmation. It rejects competing button requests while awaiting a reply. Cancellation handling is planned. |
 | `solve18_solver` | ament_python | Decode images, reconstruct and validate the cube, calculate a solution and verify it in software. |
-| `solve18_visualization` | ament_python | The visualizer renders scans and animates preview turns using solve18_core. Live motion tracking is planned. No physical control. |
+| `solve18_visualization` | ament_python | The visualizer renders scans and animates preview turns. Its `moves.py` module handles cube orientation, move parsing and sticker permutations without ROS. Live motion tracking is planned. No physical control. |
 | `solve18_controller` | ament_cmake | Solve18Controller claims six position interfaces. Execution and cancellation callbacks are stubs. Motion planning, physical execution and pause are planned. |
 | `solve18_interfaces` | ament_cmake | Shared ROS service definitions for ExecuteSolution and SolveCube. |
 | `solve18_hardware` | ament_cmake | Builds the `solve18_hardware/Solve18Hardware` ros2_control plugin. GPIO, step generation, motor enable and fault handling are still pending. |

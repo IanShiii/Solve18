@@ -2,10 +2,10 @@
 
 from math import cos, pi, sin
 
-from solve18_core.moves import SIZE, Turn
 from visualization_msgs.msg import Marker, MarkerArray
 
 from .cube_geometry import facelets
+from .moves import SIZE, Turn
 
 # The scan carries center identities only. Use conventional display colors.
 COLORS = {

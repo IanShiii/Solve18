@@ -2,12 +2,12 @@ import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
-from solve18_core.moves import apply_move, parse_move
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from visualization_msgs.msg import MarkerArray
 
 from .cube_markers import cube_marker_array
+from .moves import apply_move, parse_move
 
 
 MOVE_NS = 500_000_000
@@ -111,7 +111,8 @@ class Visualizer(Node):
             self.playback_timer.cancel()
             return Trigger.Response(success=True, message='Preview paused.')
         if self.cube_state is None or not self.moves:
-            return Trigger.Response(success=False, message='No cube state provided or no moves to preview.')
+            return Trigger.Response(
+                success=False, message='No cube state provided or no moves to preview.')
         if self.move_index == len(self.moves):
             self.show_move(0)
         self.start_ns = self.get_clock().now().nanoseconds - self.elapsed_ns

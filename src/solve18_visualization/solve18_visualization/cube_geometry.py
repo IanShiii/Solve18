@@ -3,7 +3,7 @@
 from collections import Counter
 from collections.abc import Iterator
 
-from solve18_core.moves import FACE_AREA, FACES, POSITIONS, SIZE
+from .moves import FACE_AREA, FACES, POSITIONS, SIZE
 
 
 def facelets(state: str, *, preview=False) -> Iterator[tuple[str, tuple[float, ...], int]]:
