@@ -77,6 +77,10 @@ class Orchestrator(Node):
                 response.success = False
                 response.message = 'Solver returned no response.'
                 return response
+            if len(result.cube_state) != 150:
+                response.success = False
+                response.message = 'Solver did not return a 150-facelet cube state.'
+                return response
             self.last_scanned_cube_state = result.cube_state
             self.last_solution = result.solution
             self.cube_state_publisher.publish(String(data=result.cube_state))

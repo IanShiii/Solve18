@@ -9,6 +9,10 @@ def generate_launch_description():
             executable='foxglove_bridge'
         ),
         Node(
+            package='solve18_solver',
+            executable='solve18_solver',
+        ),
+        Node(
             package='solve18_visualization',
             executable='visualizer',
         ),

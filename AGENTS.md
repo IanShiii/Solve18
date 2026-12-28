@@ -40,7 +40,7 @@ For a focused change, use `colcon build --symlink-install --packages-up-to solve
 | Package | Build type | Responsibility |
 | --- | --- | --- |
 | `solve18_orchestrator` | ament_python | The orchestrator stores the latest compressed images, requests a solution on rescan and forwards explicit confirmation. It rejects competing button requests while awaiting a reply. Cancellation handling is planned. |
-| `solve18_solver` | ament_python | Decode images, reconstruct and validate the cube, calculate a solution and verify it in software. |
+| `solve18_solver` | ament_python | Hosts the SolveCube service stub. Image decoding, cube reconstruction, validation, solving and replay verification are planned. |
 | `solve18_visualization` | ament_python | The visualizer renders scans and animates preview turns. Its `moves.py` module handles cube orientation, move parsing and sticker permutations without ROS. Live motion tracking is planned. No physical control. |
 | `solve18_controller` | ament_cmake | Solve18Controller claims six position interfaces. Execution and cancellation callbacks are stubs. Motion planning, physical execution and pause are planned. |
 | `solve18_interfaces` | ament_cmake | Shared ROS service definitions for ExecuteSolution and SolveCube. |
@@ -53,8 +53,8 @@ Use the existing singular `solve18_controller` package. Define custom ROS types 
 ## Deployment
 
 - After building and sourcing the overlay, run `ros2 launch solve18_bringup rpi.launch.py` to publish `/robot_description` with the installed `config/gpio.yaml`. `robot_state_publisher` publishes the model and `ros2_control_node` starts the controller manager at 100 Hz with `solve18_hardware/Solve18Hardware`. The spawner loads and activates `solve18_controller/Solve18Controller` as `solve18_controller`. Its update loop writes no commands. This launch also starts the orchestrator template. Run `ros2 run solve18_orchestrator solve18_orchestrator` separately only when the launch is stopped. Camera drivers are planned.
-- Run `ros2 launch solve18_bringup laptop.launch.py` on the workstation to start Foxglove Bridge and the `solve18_visualizer` node. Open Foxglove separately and connect to `ws://127.0.0.1:8765`. Import `foxglove/Solve18.json` or select the `cube` frame and `/solve18_visualizer/marker_array` in a 3D panel. For standalone preview, run `ros2 run solve18_visualization visualizer` before rescanning so it receives both volatile topics.
-- Keep the solver movable to the Pi or a Proxmox VM and the visualizer independently relocatable. Use ROS names, launch arguments and remappings. Keep hostnames, network addresses and USB device paths out of application logic. Run one active solver per service name.
+- Run `ros2 launch solve18_bringup laptop.launch.py` on the workstation to start Foxglove Bridge, `solve18_solver` and `solve18_visualizer`. Open Foxglove separately and connect to `ws://127.0.0.1:8765`. Import `foxglove/Solve18.json` or select the `cube` frame and `/solve18_visualizer/marker_array` in a 3D panel. For standalone preview, run `ros2 run solve18_visualization visualizer` before rescanning so it receives both volatile topics.
+- For standalone testing, run `ros2 run solve18_solver solve18_solver` only when the laptop launch is stopped. Keep the solver movable to the Pi or a Proxmox VM and the visualizer independently relocatable. Use ROS names, launch arguments and remappings. Keep hostnames, network addresses and USB device paths out of application logic. Run one active solver per service name.
 - For distributed testing, check matching interfaces, ROS domain, discovery and reachable peer addresses. Campus networking may limit multicast. Test actual service calls before relying on remote deployment.
 - Use simulated hardware and recorded image pairs for development. Keep physical motion local and independent of dashboard refreshes or network timing.
 
@@ -70,7 +70,7 @@ Use relative names in nodes and set namespaces in launch files. The table gives 
 | `/solve18_orchestrator/rescan` | std_srvs/srv/Trigger | Invalidate the old plan, send the latest images and wait for the solver. Both buttons reject requests while waiting for either downstream service. Use the single-threaded executor with reentrant button callbacks. |
 | `/solve18_orchestrator/confirm_and_execute` | std_srvs/srv/Trigger | Forward the stored solution once confirmed and return the controller’s acceptance response. Acceptance consumes the plan. |
 | `/robot/{pause,resume,reset}` | Services | Planned operator commands. |
-| `/solve18_solver/solve` | solve18_interfaces/srv/SolveCube | The orchestrator client sends `camera_1_image` and `camera_2_image` as sensor_msgs/CompressedImage and expects a 150-character `cube_state` and whitespace-separated `solution` string. Only the interface and client are defined. The solver server is planned. |
+| `/solve18_solver/solve` | solve18_interfaces/srv/SolveCube | The orchestrator client sends `camera_1_image` and `camera_2_image` as sensor_msgs/CompressedImage and expects a 150-character `cube_state` and whitespace-separated `solution` string. The stub returns two empty strings. The orchestrator rejects states of any length other than 150 before publishing or storing a plan. |
 | `/solver/detect` | DetectCube service | Same perception path without solving, for preflight and final verification. |
 | `/solve18_controller/execute` | solve18_interfaces/srv/ExecuteSolution | Accepts a whitespace-separated `solution` field. The stub returns the default false response. |
 | `/solve18_controller/cancel` | std_srvs/srv/Trigger | Stub returning the default false response. |
