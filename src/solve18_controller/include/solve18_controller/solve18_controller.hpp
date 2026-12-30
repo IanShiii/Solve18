@@ -5,8 +5,10 @@
 #include <mutex>
 #include <queue>
 #include <string>
+#include <string_view>
 
 #include "controller_interface/controller_interface.hpp"
+#include "hardware_interface/loaned_command_interface.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/state.hpp"
 #include "std_srvs/srv/trigger.hpp"
@@ -42,6 +44,15 @@ private:
     FINISHED
   };
 
+  struct MoveHandles
+  {
+    hardware_interface::LoanedCommandInterface & pusher;
+    hardware_interface::LoanedCommandInterface & rotator;
+  };
+
+  MoveHandles get_move_handles(std::string_view move);
+  double get_pusher_position_m(std::string_view move) const;
+
   void on_execute(
     ExecuteSolution::Request::SharedPtr request,
     ExecuteSolution::Response::SharedPtr response);
@@ -51,6 +62,7 @@ private:
   rclcpp::Time current_move_phase_start_time_;
   MovePhase move_phase_ = MovePhase::FINISHED;
 
+  std::mutex move_queue_mutex_;
   std::queue<std::string> move_queue_;
 
   double push_duration_s_{};

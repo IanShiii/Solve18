@@ -1,7 +1,10 @@
 #include "solve18_controller/solve18_controller.hpp"
 
+#include <algorithm>
+#include <array>
 #include <exception>
 #include <sstream>
+#include <stdexcept>
 
 #include "pluginlib/class_list_macros.hpp"
 
@@ -94,23 +97,72 @@ controller_interface::CallbackReturn Solve18Controller::on_cleanup(
 {
   execute_service_.reset();
   cancel_service_.reset();
+  std::lock_guard<std::mutex> lock(move_queue_mutex_);
   move_queue_ = {};
   move_phase_ = MovePhase::FINISHED;
   return controller_interface::CallbackReturn::SUCCESS;
+}
+
+Solve18Controller::MoveHandles Solve18Controller::get_move_handles(std::string_view move)
+{
+  switch (move.at(0)) {
+    case 'R':
+    case 'L':
+      return MoveHandles{command_interfaces_[3], command_interfaces_[0]};
+    case 'U':
+    case 'D':
+      return MoveHandles{command_interfaces_[4], command_interfaces_[1]};
+    case 'F':
+    case 'B':
+      return MoveHandles{command_interfaces_[5], command_interfaces_[2]};
+    default:
+      throw std::logic_error("Unexpected move face.");
+  }
+}
+
+double Solve18Controller::get_pusher_position_m(std::string_view move) const
+{
+  const bool wide = move.size() > 1 && move[1] == 'w';
+  switch (move.at(0)) {
+    case 'R':
+    case 'U':
+    case 'F':
+      return wide ? pusher_position_2_layers_m_ : pusher_position_1_layer_m_;
+    case 'L':
+    case 'D':
+    case 'B':
+      return wide ? pusher_position_3_layers_m_ : pusher_position_4_layers_m_;
+    default:
+      throw std::logic_error("Unexpected move face.");
+  }
 }
 
 void Solve18Controller::on_execute(
   ExecuteSolution::Request::SharedPtr request, ExecuteSolution::Response::SharedPtr response)
 {
   response->success = false;
+  std::lock_guard<std::mutex> lock(move_queue_mutex_);
   if (!move_queue_.empty()) {
     response->message = "A solution is already queued.";
     return;
   }
 
+  static constexpr std::array<std::string_view, 36> valid_moves = {
+    "U", "U'", "U2", "Uw", "Uw'", "Uw2",
+    "R", "R'", "R2", "Rw", "Rw'", "Rw2",
+    "F", "F'", "F2", "Fw", "Fw'", "Fw2",
+    "D", "D'", "D2", "Dw", "Dw'", "Dw2",
+    "L", "L'", "L2", "Lw", "Lw'", "Lw2",
+    "B", "B'", "B2", "Bw", "Bw'", "Bw2"};
+
   std::istringstream solution(request->solution);
   std::string move;
   while (solution >> move) {
+    if (std::find(valid_moves.begin(), valid_moves.end(), move) == valid_moves.end()) {
+      move_queue_ = {};
+      response->message = "Invalid move: " + move;
+      return;
+    }
     move_queue_.push(move);
   }
 
@@ -122,6 +174,7 @@ void Solve18Controller::on_cancel(
   Trigger::Request::SharedPtr,
   Trigger::Response::SharedPtr response)
 {
+  std::lock_guard<std::mutex> lock(move_queue_mutex_);
   if (move_queue_.empty()) {
     response->message = "No moves to cancel.";
     response->success = false;
