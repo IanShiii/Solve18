@@ -5,7 +5,3 @@ sensor_msgs/CompressedImage camera_2_image
 string cube_state
 # Whitespace-separated moves.
 string solution
-# Face toward each pusher at scan time. One of U, R, F, D, L, B on success.
-string pusher_1_face
-string pusher_2_face
-string pusher_3_face

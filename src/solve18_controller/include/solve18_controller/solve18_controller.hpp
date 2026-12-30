@@ -34,15 +34,24 @@ private:
   using ExecuteSolution = solve18_interfaces::srv::ExecuteSolution;
   using Trigger = std_srvs::srv::Trigger;
 
+  enum class MovePhase
+  {
+    PUSHING,
+    TURNING,
+    RETRACTING,
+    FINISHED
+  };
+
   void on_execute(
     ExecuteSolution::Request::SharedPtr request,
     ExecuteSolution::Response::SharedPtr response);
   void on_cancel(Trigger::Request::SharedPtr, Trigger::Response::SharedPtr response);
 
+  std::string current_move_ = "";
+  rclcpp::Time current_move_phase_start_time_;
+  MovePhase move_phase_ = MovePhase::FINISHED;
+
   std::queue<std::string> move_queue_;
-  std::string pusher_1_face_;
-  std::string pusher_2_face_;
-  std::string pusher_3_face_;
 
   double push_duration_s_{};
   double retract_duration_s_{};

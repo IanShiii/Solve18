@@ -16,9 +16,6 @@ class Solver(Node):
         self.get_logger().warning('Cube detection and solving are not implemented.')
         response.cube_state = ''
         response.solution = ''
-        response.pusher_1_face = ''
-        response.pusher_2_face = ''
-        response.pusher_3_face = ''
         return response
 
 

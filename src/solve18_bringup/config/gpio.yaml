@@ -1,25 +1,25 @@
 enable_pin: -1
 
-rotator_1_joint:
+rotator_R_joint:
   step_pin: -1
   dir_pin: -1
 
-rotator_2_joint:
+rotator_U_joint:
   step_pin: -1
   dir_pin: -1
 
-rotator_3_joint:
+rotator_F_joint:
   step_pin: -1
   dir_pin: -1
 
-pusher_1_joint:
+pusher_L_joint:
   step_pin: -1
   dir_pin: -1
 
-pusher_2_joint:
+pusher_D_joint:
   step_pin: -1
   dir_pin: -1
 
-pusher_3_joint:
+pusher_B_joint:
   step_pin: -1
   dir_pin: -1

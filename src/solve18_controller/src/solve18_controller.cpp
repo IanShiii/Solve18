@@ -2,7 +2,6 @@
 
 #include <exception>
 #include <sstream>
-#include <string_view>
 
 #include "pluginlib/class_list_macros.hpp"
 
@@ -25,8 +24,8 @@ Solve18Controller::command_interface_configuration() const
   return {
     controller_interface::interface_configuration_type::INDIVIDUAL,
     {
-      "rotator_1_joint/position", "rotator_2_joint/position", "rotator_3_joint/position",
-      "pusher_1_joint/position", "pusher_2_joint/position", "pusher_3_joint/position"
+      "rotator_R_joint/position", "rotator_U_joint/position", "rotator_F_joint/position",
+      "pusher_L_joint/position", "pusher_D_joint/position", "pusher_B_joint/position"
     }
   };
 }
@@ -96,6 +95,7 @@ controller_interface::CallbackReturn Solve18Controller::on_cleanup(
   execute_service_.reset();
   cancel_service_.reset();
   move_queue_ = {};
+  move_phase_ = MovePhase::FINISHED;
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -114,10 +114,6 @@ void Solve18Controller::on_execute(
     move_queue_.push(move);
   }
 
-  pusher_1_face_ = request->pusher_1_face;
-  pusher_2_face_ = request->pusher_2_face;
-  pusher_3_face_ = request->pusher_3_face;
-
   response->success = true;
   response->message = move_queue_.empty() ? "No moves required." : "Solution queued.";
 }
@@ -132,14 +128,16 @@ void Solve18Controller::on_cancel(
     return;
   } else {
     move_queue_ = {};
+    move_phase_ = MovePhase::FINISHED;
     response->message = "Moves Canceled";
     response->success = true;
   }
 }
 
 controller_interface::return_type Solve18Controller::update(
-  const rclcpp::Time &, const rclcpp::Duration & period)
+  const rclcpp::Time & time, const rclcpp::Duration & period)
 {
+  (void)time;
   (void)period;
   return controller_interface::return_type::OK;
 }
