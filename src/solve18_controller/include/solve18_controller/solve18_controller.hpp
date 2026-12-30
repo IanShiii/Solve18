@@ -1,7 +1,10 @@
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <mutex>
+#include <queue>
+#include <string>
 
 #include "controller_interface/controller_interface.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -35,6 +38,11 @@ private:
     ExecuteSolution::Request::SharedPtr request,
     ExecuteSolution::Response::SharedPtr response);
   void on_cancel(Trigger::Request::SharedPtr, Trigger::Response::SharedPtr response);
+
+  std::queue<std::string> move_queue_;
+  std::string pusher_1_face_;
+  std::string pusher_2_face_;
+  std::string pusher_3_face_;
 
   double pusher_position_1_layer_m_ = 0.0;
   double pusher_position_2_layers_m_ = 0.0;

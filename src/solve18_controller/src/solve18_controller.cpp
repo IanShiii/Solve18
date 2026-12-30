@@ -1,5 +1,8 @@
 #include "solve18_controller/solve18_controller.hpp"
 
+#include <sstream>
+#include <string_view>
+
 #include "pluginlib/class_list_macros.hpp"
 
 namespace solve18_controller
@@ -67,21 +70,46 @@ controller_interface::CallbackReturn Solve18Controller::on_cleanup(
 {
   execute_service_.reset();
   cancel_service_.reset();
+  move_queue_ = {};
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
 void Solve18Controller::on_execute(
   ExecuteSolution::Request::SharedPtr request, ExecuteSolution::Response::SharedPtr response)
 {
-  (void)request;
-  (void)response;
+  response->success = false;
+  if (!move_queue_.empty()) {
+    response->message = "A solution is already queued.";
+    return;
+  }
+
+  std::istringstream solution(request->solution);
+  std::string move;
+  while (solution >> move) {
+    move_queue_.push(move);
+  }
+
+  pusher_1_face_ = request->pusher_1_face;
+  pusher_2_face_ = request->pusher_2_face;
+  pusher_3_face_ = request->pusher_3_face;
+
+  response->success = true;
+  response->message = move_queue_.empty() ? "No moves required." : "Solution queued.";
 }
 
 void Solve18Controller::on_cancel(
   Trigger::Request::SharedPtr,
   Trigger::Response::SharedPtr response)
 {
-  (void)response;
+  if (move_queue_.empty()) {
+    response->message = "No moves to cancel.";
+    response->success = false;
+    return;
+  } else {
+    move_queue_ = {};
+    response->message = "Moves Canceled";
+    response->success = true;
+  }
 }
 
 controller_interface::return_type Solve18Controller::update(
