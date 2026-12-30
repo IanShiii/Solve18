@@ -1,5 +1,6 @@
 #include "solve18_controller/solve18_controller.hpp"
 
+#include <exception>
 #include <sstream>
 #include <string_view>
 
@@ -9,10 +10,13 @@ namespace solve18_controller
 {
 namespace
 {
-std::string one_layer_position_m_parameter = "pusher_positions_m.one_layer";
-std::string two_layers_position_m_parameter = "pusher_positions_m.two_layers";
-std::string three_layers_position_m_parameter = "pusher_positions_m.three_layers";
-std::string four_layers_position_m_parameter = "pusher_positions_m.four_layers";
+const std::string push_duration_s_parameter = "push_duration_s";
+const std::string retract_duration_s_parameter = "retract_duration_s";
+const std::string rotator_duration_s_parameter = "rotator_duration_s";
+const std::string one_layer_position_m_parameter = "pusher_positions_m.one_layer";
+const std::string two_layers_position_m_parameter = "pusher_positions_m.two_layers";
+const std::string three_layers_position_m_parameter = "pusher_positions_m.three_layers";
+const std::string four_layers_position_m_parameter = "pusher_positions_m.four_layers";
 } // namespace
 
 controller_interface::InterfaceConfiguration
@@ -35,24 +39,45 @@ Solve18Controller::state_interface_configuration() const
 
 controller_interface::CallbackReturn Solve18Controller::on_init()
 {
-  auto_declare<double>(one_layer_position_m_parameter, 0.0);
-  auto_declare<double>(two_layers_position_m_parameter, 0.0);
-  auto_declare<double>(three_layers_position_m_parameter, 0.0);
-  auto_declare<double>(four_layers_position_m_parameter, 0.0);
+  const auto node = get_node();
+  for (const auto & name : {
+      push_duration_s_parameter, retract_duration_s_parameter, rotator_duration_s_parameter,
+      one_layer_position_m_parameter, two_layers_position_m_parameter,
+      three_layers_position_m_parameter, four_layers_position_m_parameter})
+  {
+    try {
+      if (!node->has_parameter(name)) {
+        node->declare_parameter(name, rclcpp::ParameterType::PARAMETER_DOUBLE);
+      }
+    } catch (const std::exception & error) {
+      RCLCPP_ERROR(node->get_logger(), "Cannot declare %s: %s", name.c_str(), error.what());
+      return controller_interface::CallbackReturn::ERROR;
+    }
+  }
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
 controller_interface::CallbackReturn Solve18Controller::on_configure(
   const rclcpp_lifecycle::State &)
 {
-  pusher_position_1_layer_m_ =
-    get_node()->get_parameter(one_layer_position_m_parameter).as_double();
-  pusher_position_2_layers_m_ =
-    get_node()->get_parameter(two_layers_position_m_parameter).as_double();
-  pusher_position_3_layers_m_ =
-    get_node()->get_parameter(three_layers_position_m_parameter).as_double();
-  pusher_position_4_layers_m_ =
-    get_node()->get_parameter(four_layers_position_m_parameter).as_double();
+  const auto node = get_node();
+  try {
+    push_duration_s_ = node->get_parameter(push_duration_s_parameter).as_double();
+    retract_duration_s_ = node->get_parameter(retract_duration_s_parameter).as_double();
+    rotator_duration_s_ = node->get_parameter(rotator_duration_s_parameter).as_double();
+
+    pusher_position_1_layer_m_ =
+      node->get_parameter(one_layer_position_m_parameter).as_double();
+    pusher_position_2_layers_m_ =
+      node->get_parameter(two_layers_position_m_parameter).as_double();
+    pusher_position_3_layers_m_ =
+      node->get_parameter(three_layers_position_m_parameter).as_double();
+    pusher_position_4_layers_m_ =
+      node->get_parameter(four_layers_position_m_parameter).as_double();
+  } catch (const std::exception & error) {
+    RCLCPP_ERROR(node->get_logger(), "Required controller parameter error: %s", error.what());
+    return controller_interface::CallbackReturn::FAILURE;
+  }
 
   using std::placeholders::_1;
   using std::placeholders::_2;

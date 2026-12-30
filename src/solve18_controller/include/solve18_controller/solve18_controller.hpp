@@ -44,10 +44,14 @@ private:
   std::string pusher_2_face_;
   std::string pusher_3_face_;
 
-  double pusher_position_1_layer_m_ = 0.0;
-  double pusher_position_2_layers_m_ = 0.0;
-  double pusher_position_3_layers_m_ = 0.0;
-  double pusher_position_4_layers_m_ = 0.0;
+  double push_duration_s_{};
+  double retract_duration_s_{};
+  double rotator_duration_s_{};
+
+  double pusher_position_1_layer_m_{};
+  double pusher_position_2_layers_m_{};
+  double pusher_position_3_layers_m_{};
+  double pusher_position_4_layers_m_{};
 
   rclcpp::Service<ExecuteSolution>::SharedPtr execute_service_;
   rclcpp::Service<Trigger>::SharedPtr cancel_service_;

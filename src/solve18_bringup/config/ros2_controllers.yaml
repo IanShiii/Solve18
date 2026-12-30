@@ -7,6 +7,9 @@ controller_manager:
 
 solve18_controller:
   ros__parameters:
+    push_duration_s: 0.5
+    retract_duration_s: 0.5
+    rotator_duration_s: 0.5
     pusher_positions_m:
       one_layer: 0.01
       two_layers: 0.02
