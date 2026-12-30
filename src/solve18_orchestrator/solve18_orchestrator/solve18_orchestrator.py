@@ -19,6 +19,7 @@ class Orchestrator(Node):
         self.camera_2_last_image: CompressedImage | None = None
 
         self.last_scanned_cube_state: str | None = None
+        self.last_pusher_faces: tuple[str, str, str] | None = None
         self.last_solution: str | None = None
 
         self.camera_1_image_subscription = self.create_subscription(
@@ -54,6 +55,7 @@ class Orchestrator(Node):
             return Trigger.Response(success=False, message=self.busy_message)
 
         self.last_scanned_cube_state = None
+        self.last_pusher_faces = None
         self.last_solution = None
 
         if self.camera_1_last_image is None or self.camera_2_last_image is None:
@@ -81,6 +83,12 @@ class Orchestrator(Node):
                 response.success = False
                 response.message = 'Solver did not return a 150-facelet cube state.'
                 return response
+            faces = (result.pusher_1_face, result.pusher_2_face, result.pusher_3_face)
+            if any(len(face) != 1 or face not in 'URFDLB' for face in faces):
+                response.success = False
+                response.message = 'Expected one URFDLB face letter per pusher.'
+                return response
+            self.last_pusher_faces = faces
             self.last_scanned_cube_state = result.cube_state
             self.last_solution = result.solution
             self.cube_state_publisher.publish(String(data=result.cube_state))
