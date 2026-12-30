@@ -18,8 +18,8 @@ Solve18Controller::command_interface_configuration() const
   return {
     controller_interface::interface_configuration_type::INDIVIDUAL,
     {
-      "rotator_R_joint/position", "rotator_U_joint/position", "rotator_F_joint/position",
-      "pusher_L_joint/position", "pusher_D_joint/position", "pusher_B_joint/position"
+      "rotator_1_joint/position", "rotator_2_joint/position", "rotator_3_joint/position",
+      "pusher_1_joint/position", "pusher_2_joint/position", "pusher_3_joint/position"
     }
   };
 }

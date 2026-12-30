@@ -7,42 +7,42 @@
 
   <link name="base_link"/>
 
-  <link name="rotator_R"/>
-  <joint name="rotator_R_joint" type="continuous">
+  <link name="rotator_1"/>
+  <joint name="rotator_1_joint" type="continuous">
     <parent link="base_link"/>
-    <child link="rotator_R"/>
+    <child link="rotator_1"/>
   </joint>
 
-  <link name="pusher_L"/>
-  <joint name="pusher_L_joint" type="prismatic">
+  <link name="pusher_1"/>
+  <joint name="pusher_1_joint" type="prismatic">
     <parent link="base_link"/>
-    <child link="pusher_L"/>
+    <child link="pusher_1"/>
     <limit lower="0" upper="$(arg pusher_stroke_m)" effort="1" velocity="0.1"/>
   </joint>
 
-  <link name="rotator_U"/>
-  <joint name="rotator_U_joint" type="continuous">
+  <link name="rotator_2"/>
+  <joint name="rotator_2_joint" type="continuous">
     <parent link="base_link"/>
-    <child link="rotator_U"/>
+    <child link="rotator_2"/>
   </joint>
 
-  <link name="pusher_D"/>
-  <joint name="pusher_D_joint" type="prismatic">
+  <link name="pusher_2"/>
+  <joint name="pusher_2_joint" type="prismatic">
     <parent link="base_link"/>
-    <child link="pusher_D"/>
+    <child link="pusher_2"/>
     <limit lower="0" upper="$(arg pusher_stroke_m)" effort="1" velocity="0.1"/>
   </joint>
 
-  <link name="rotator_F"/>
-  <joint name="rotator_F_joint" type="continuous">
+  <link name="rotator_3"/>
+  <joint name="rotator_3_joint" type="continuous">
     <parent link="base_link"/>
-    <child link="rotator_F"/>
+    <child link="rotator_3"/>
   </joint>
 
-  <link name="pusher_B"/>
-  <joint name="pusher_B_joint" type="prismatic">
+  <link name="pusher_3"/>
+  <joint name="pusher_3_joint" type="prismatic">
     <parent link="base_link"/>
-    <child link="pusher_B"/>
+    <child link="pusher_3"/>
     <limit lower="0" upper="$(arg pusher_stroke_m)" effort="1" velocity="0.1"/>
   </joint>
 
@@ -52,39 +52,39 @@
       <param name="enable_pin">${gpio['enable_pin']}</param>
     </hardware>
 
-    <joint name="rotator_R_joint">
-      <param name="step_pin">${gpio['rotator_R_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['rotator_R_joint']['dir_pin']}</param>
+    <joint name="rotator_1_joint">
+      <param name="step_pin">${gpio['rotator_1_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['rotator_1_joint']['dir_pin']}</param>
       <command_interface name="position"/>
     </joint>
 
-    <joint name="rotator_U_joint">
-      <param name="step_pin">${gpio['rotator_U_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['rotator_U_joint']['dir_pin']}</param>
+    <joint name="rotator_2_joint">
+      <param name="step_pin">${gpio['rotator_2_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['rotator_2_joint']['dir_pin']}</param>
       <command_interface name="position"/>
     </joint>
 
-    <joint name="rotator_F_joint">
-      <param name="step_pin">${gpio['rotator_F_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['rotator_F_joint']['dir_pin']}</param>
+    <joint name="rotator_3_joint">
+      <param name="step_pin">${gpio['rotator_3_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['rotator_3_joint']['dir_pin']}</param>
       <command_interface name="position"/>
     </joint>
 
-    <joint name="pusher_L_joint">
-      <param name="step_pin">${gpio['pusher_L_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['pusher_L_joint']['dir_pin']}</param>
+    <joint name="pusher_1_joint">
+      <param name="step_pin">${gpio['pusher_1_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['pusher_1_joint']['dir_pin']}</param>
       <command_interface name="position"/>
     </joint>
 
-    <joint name="pusher_D_joint">
-      <param name="step_pin">${gpio['pusher_D_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['pusher_D_joint']['dir_pin']}</param>
+    <joint name="pusher_2_joint">
+      <param name="step_pin">${gpio['pusher_2_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['pusher_2_joint']['dir_pin']}</param>
       <command_interface name="position"/>
     </joint>
 
-    <joint name="pusher_B_joint">
-      <param name="step_pin">${gpio['pusher_B_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['pusher_B_joint']['dir_pin']}</param>
+    <joint name="pusher_3_joint">
+      <param name="step_pin">${gpio['pusher_3_joint']['step_pin']}</param>
+      <param name="dir_pin">${gpio['pusher_3_joint']['dir_pin']}</param>
       <command_interface name="position"/>
     </joint>
   </ros2_control>
