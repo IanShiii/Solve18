@@ -40,10 +40,10 @@ For a focused change, use `colcon build --symlink-install --packages-up-to solve
 | Package | Build type | Responsibility |
 | --- | --- | --- |
 | `solve18_orchestrator` | ament_python | The orchestrator stores the latest compressed images, requests a solution on rescan and forwards explicit confirmation. It rejects competing button requests while awaiting a reply. Cancellation handling is planned. |
-| `solve18_solver` | ament_python | Hosts the SolveCube service stub. Image decoding, cube reconstruction, validation, solving and replay verification are planned. |
+| `solve18_solver` | ament_python | Hosts the ScanAndSolveCube service stub. Image decoding, cube reconstruction, validation, solving and replay verification are planned. |
 | `solve18_visualization` | ament_python | The visualizer renders scans and animates preview turns. Its `moves.py` module handles cube orientation, move parsing and sticker permutations without ROS. Live motion tracking is planned. No physical control. |
 | `solve18_controller` | ament_cmake | Solve18Controller claims six position interfaces. Execution and cancellation callbacks are stubs. Motion planning, physical execution and pause are planned. |
-| `solve18_interfaces` | ament_cmake | Shared ROS service definitions for ExecuteSolution and SolveCube. |
+| `solve18_interfaces` | ament_cmake | Shared ROS service definitions for ExecuteSolution and ScanAndSolveCube. |
 | `solve18_hardware` | ament_cmake | Builds the `solve18_hardware/Solve18Hardware` ros2_control plugin. GPIO, step generation, motor enable and fault handling are still pending. |
 | `solve18_description` | ament_cmake | Geometry-free Xacro with six position command interfaces and a selectable ros2_control hardware plugin. |
 | `solve18_bringup` | ament_cmake | Launch composition, deployment parameters and exported Foxglove layouts. |
@@ -70,7 +70,7 @@ Use relative names in nodes and set namespaces in launch files. The table gives 
 | `/solve18_orchestrator/rescan` | std_srvs/srv/Trigger | Invalidate the old plan, send the latest images and wait for the solver. Both buttons reject requests while waiting for either downstream service. Use the single-threaded executor with reentrant button callbacks. |
 | `/solve18_orchestrator/confirm_and_execute` | std_srvs/srv/Trigger | Forward the stored solution once confirmed and return the controller’s acceptance response. Acceptance consumes the plan. |
 | `/robot/{pause,resume,reset}` | Services | Planned operator commands. |
-| `/solve18_solver/solve` | solve18_interfaces/srv/SolveCube | The orchestrator client sends `camera_1_image` and `camera_2_image` as sensor_msgs/CompressedImage and expects a 150-character `cube_state` and whitespace-separated `solution` string. The response also includes `pusher_1_face`, `pusher_2_face` and `pusher_3_face`, each a single URFDLB letter identifying the face toward that pusher at scan time. The stub leaves all five strings empty. The orchestrator checks state length and face letters before publishing or saving a plan and stores the faces in pusher order. |
+| `/solve18_solver/scan_and_solve` | solve18_interfaces/srv/ScanAndSolveCube | The orchestrator client sends `camera_1_image` and `camera_2_image` as sensor_msgs/CompressedImage and expects a 150-character `cube_state` and whitespace-separated `solution` string. The response also includes `pusher_1_face`, `pusher_2_face` and `pusher_3_face`, each a single URFDLB letter identifying the face toward that pusher at scan time. The stub leaves all five strings empty. The orchestrator checks state length and face letters before publishing or saving a plan and stores the faces in pusher order. |
 | `/solver/detect` | DetectCube service | Same perception path without solving, for preflight and final verification. |
 | `/solve18_controller/execute` | solve18_interfaces/srv/ExecuteSolution | Accepts a whitespace-separated `solution` field. The stub returns the default false response. |
 | `/solve18_controller/cancel` | std_srvs/srv/Trigger | Stub returning the default false response. |

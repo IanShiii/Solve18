@@ -1,15 +1,18 @@
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from solve18_interfaces.srv import SolveCube
+from solve18_interfaces.srv import ScanAndSolveCube
 
 
 class Solver(Node):
     def __init__(self):
         super().__init__('solve18_solver')
-        self.solve_service = self.create_service(SolveCube, '~/solve', self.on_solve)
+        self.scan_and_solve_service = self.create_service(
+            ScanAndSolveCube, '~/scan_and_solve', self.on_scan_and_solve)
 
-    def on_solve(self, request: SolveCube.Request, response: SolveCube.Response):
+    def on_scan_and_solve(
+        self, request: ScanAndSolveCube.Request, response: ScanAndSolveCube.Response
+    ):
         self.get_logger().warning('Cube detection and solving are not implemented.')
         response.cube_state = ''
         response.solution = ''

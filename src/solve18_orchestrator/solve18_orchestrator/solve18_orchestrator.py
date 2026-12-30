@@ -4,7 +4,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import CompressedImage
-from solve18_interfaces.srv import ExecuteSolution, SolveCube
+from solve18_interfaces.srv import ExecuteSolution, ScanAndSolveCube
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 
@@ -32,7 +32,8 @@ class Orchestrator(Node):
         self.cube_state_publisher = self.create_publisher(String, '~/cube_state', 10)
         self.solution_publisher = self.create_publisher(String, '~/solution', 10)
 
-        self.solve_client = self.create_client(SolveCube, 'solve18_solver/solve')
+        self.scan_and_solve_client = self.create_client(
+            ScanAndSolveCube, 'solve18_solver/scan_and_solve')
         self.execute_client = self.create_client(ExecuteSolution, 'solve18_controller/execute')
 
         # Let new clicks reach the busy check while an earlier callback awaits a reply.
@@ -62,19 +63,19 @@ class Orchestrator(Node):
             response.success = False
             response.message = 'Waiting for both camera images.'
             return response
-        if not self.solve_client.service_is_ready():
+        if not self.scan_and_solve_client.service_is_ready():
             response.success = False
             response.message = 'Solver unavailable.'
             return response
 
-        solve_request = SolveCube.Request()
-        solve_request.camera_1_image = self.camera_1_last_image
-        solve_request.camera_2_image = self.camera_2_last_image
+        scan_and_solve_request = ScanAndSolveCube.Request()
+        scan_and_solve_request.camera_1_image = self.camera_1_last_image
+        scan_and_solve_request.camera_2_image = self.camera_2_last_image
 
         self.busy_message = 'Solver is busy. Try again after the scan finishes.'
 
         try:
-            result: SolveCube.Response | None = await self.solve_client.call_async(solve_request)
+            result = await self.scan_and_solve_client.call_async(scan_and_solve_request)
             if result is None:
                 response.success = False
                 response.message = 'Solver returned no response.'
