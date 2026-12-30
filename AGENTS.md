@@ -68,11 +68,11 @@ Use relative names in nodes and set namespaces in launch files. The table gives 
 | `/camera/{front,rear}/snapshot/compressed` | CompressedImage topics | Frozen pair used for the current scan. Preserve the original timestamps. |
 | `/robot/cancel` | std_srvs/srv/Trigger service | Planned orchestrator cancellation service. |
 | `/solve18_orchestrator/rescan` | std_srvs/srv/Trigger | Invalidate the old plan, send the latest images and wait for the solver. Both buttons reject requests while waiting for either downstream service. Use the single-threaded executor with reentrant button callbacks. |
-| `/solve18_orchestrator/confirm_and_execute` | std_srvs/srv/Trigger | Forward the stored solution once confirmed and return the controller’s acceptance response. Acceptance consumes the plan. |
+| `/solve18_orchestrator/confirm_and_execute` | std_srvs/srv/Trigger | Forward the stored solution and pusher faces from the same scan once confirmed and return the controller’s acceptance response. Acceptance consumes the plan. |
 | `/robot/{pause,resume,reset}` | Services | Planned operator commands. |
 | `/solve18_solver/scan_and_solve` | solve18_interfaces/srv/ScanAndSolveCube | The orchestrator client sends `camera_1_image` and `camera_2_image` as sensor_msgs/CompressedImage and expects a 150-character `cube_state` and whitespace-separated `solution` string. The response also includes `pusher_1_face`, `pusher_2_face` and `pusher_3_face`, each a single URFDLB letter identifying the face toward that pusher at scan time. The stub leaves all five strings empty. The orchestrator checks state length and face letters before publishing or saving a plan and stores the faces in pusher order. |
 | `/solver/detect` | DetectCube service | Same perception path without solving, for preflight and final verification. |
-| `/solve18_controller/execute` | solve18_interfaces/srv/ExecuteSolution | Accepts a whitespace-separated `solution` field. The stub returns the default false response. |
+| `/solve18_controller/execute` | solve18_interfaces/srv/ExecuteSolution | Takes the whitespace-separated `solution` and `pusher_1_face`, `pusher_2_face`, `pusher_3_face` from ScanAndSolveCube. The controller checks each face for a single URFDLB letter. Execution remains a stub and returns false. |
 | `/solve18_controller/cancel` | std_srvs/srv/Trigger | Stub returning the default false response. |
 | `/robot/state`, `/robot/progress` | Topics | Physical state, errors and progress for operators. |
 | `/solve18_orchestrator/cube_state`, `/solve18_orchestrator/solution` | std_msgs/msg/String topics | Each successful rescan publishes the solver’s cube state and solution once, including an empty solution for a solved cube. Live state and move progress are planned. |

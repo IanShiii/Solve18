@@ -31,7 +31,9 @@ private:
   using ExecuteSolution = solve18_interfaces::srv::ExecuteSolution;
   using Trigger = std_srvs::srv::Trigger;
 
-  void on_execute(ExecuteSolution::Request::SharedPtr request, ExecuteSolution::Response::SharedPtr response);
+  void on_execute(
+    ExecuteSolution::Request::SharedPtr request,
+    ExecuteSolution::Response::SharedPtr response);
   void on_cancel(Trigger::Request::SharedPtr, Trigger::Response::SharedPtr response);
 
   double pusher_position_1_layer_m_ = 0.0;

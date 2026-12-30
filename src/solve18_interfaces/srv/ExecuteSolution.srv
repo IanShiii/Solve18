@@ -1,5 +1,9 @@
 # Whitespace-separated cube moves, e.g. R U R' U'
 string solution
+# Faces toward pushers
+string pusher_1_face
+string pusher_2_face
+string pusher_3_face
 ---
 # Success means the controller accepted the request.
 bool success

@@ -108,7 +108,7 @@ class Orchestrator(Node):
             response.success = False
             response.message = self.busy_message
             return response
-        if self.last_solution is None:
+        if self.last_solution is None or self.last_pusher_faces is None:
             response.success = False
             response.message = 'No solution available to execute.'
             return response
@@ -117,8 +117,12 @@ class Orchestrator(Node):
             response.message = 'Controller unavailable.'
             return response
 
-        execute_request = ExecuteSolution.Request()
-        execute_request.solution = self.last_solution
+        execute_request = ExecuteSolution.Request(
+            solution=self.last_solution,
+            pusher_1_face=self.last_pusher_faces[0],
+            pusher_2_face=self.last_pusher_faces[1],
+            pusher_3_face=self.last_pusher_faces[2],
+        )
 
         self.busy_message = 'Waiting for the controller to accept the solution.'
         try:
