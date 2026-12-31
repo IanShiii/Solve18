@@ -1,7 +1,5 @@
 #pragma once
 
-#include <array>
-#include <cstdint>
 #include <string>
 
 #include "hardware_interface/system_interface.hpp"
@@ -16,6 +14,7 @@ namespace solve18_hardware
 class Solve18Hardware final : public hardware_interface::SystemInterface
 {
 public:
+  ~Solve18Hardware() override;
   hardware_interface::CallbackReturn on_init(
     const hardware_interface::HardwareComponentInterfaceParams & params) override;
   hardware_interface::CallbackReturn on_configure(
@@ -44,13 +43,23 @@ private:
     std::string joint_name;
     int step_pin = -1;
     int dir_pin = -1;
-    double steps_per_unit = 0.0;  // Pulses per radian or per meter.
-    std::int64_t commanded_steps = 0;
+    bool invert_direction = false;
   };
 
+  hardware_interface::CallbackReturn acquire_gpio();
+  hardware_interface::CallbackReturn set_enabled(bool enabled);
+  hardware_interface::CallbackReturn release_gpio();
+
+  int chip_handle_ = -1;
   int enable_pin_ = -1;
-  std::array<Motor, 3> rotators_{};
-  std::array<Motor, 3> pushers_{};
+
+  Motor rotator_R_{{"rotator_R_joint"}};
+  Motor rotator_U_{{"rotator_U_joint"}};
+  Motor rotator_F_{{"rotator_F_joint"}};
+
+  Motor pusher_L_{{"pusher_L_joint"}};
+  Motor pusher_D_{{"pusher_D_joint"}};
+  Motor pusher_B_{{"pusher_B_joint"}};
 };
 
 }  // namespace solve18_hardware
