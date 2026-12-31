@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 #include "hardware_interface/system_interface.hpp"
@@ -44,11 +45,13 @@ private:
     int step_pin = -1;
     int dir_pin = -1;
     bool invert_direction = false;
+    double pulses_per_unit = 0.0;
+    int64_t scheduled_steps = 0;
   };
 
   hardware_interface::CallbackReturn acquire_gpio();
   hardware_interface::CallbackReturn release_gpio();
-  
+
   hardware_interface::CallbackReturn set_enabled(bool enabled);
 
   int motor_steps_per_rev_ = 0;

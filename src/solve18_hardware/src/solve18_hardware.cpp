@@ -1,6 +1,7 @@
 #include "solve18_hardware/solve18_hardware.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <set>
 #include <string>
 
@@ -32,6 +33,22 @@ CallbackReturn Solve18Hardware::on_init(
   microsteps_ = std::stoi(hardware.at("microsteps"));
   pusher_travel_per_rev_m_ = std::stod(hardware.at("pusher_travel_per_rev_m"));
   enable_pin_ = std::stoi(hardware.at("enable_pin"));
+
+  if (motor_steps_per_rev_ <= 0 || microsteps_ <= 0 ||
+    !std::isfinite(pusher_travel_per_rev_m_) || pusher_travel_per_rev_m_ <= 0)
+  {
+    RCLCPP_ERROR(get_logger(), "Invalid motor resolution or pusher travel");
+    return CallbackReturn::ERROR;
+  }
+
+  // Rotator positions are in radians and pusher positions are in meters.
+  const double pulses_per_rev = static_cast<double>(motor_steps_per_rev_) * microsteps_;
+  for (auto * rotator : {&rotator_R_, &rotator_U_, &rotator_F_}) {
+    rotator->pulses_per_unit = pulses_per_rev / (2 * M_PI);
+  }
+  for (auto * pusher : {&pusher_L_, &pusher_D_, &pusher_B_}) {
+    pusher->pulses_per_unit = pulses_per_rev / pusher_travel_per_rev_m_;
+  }
 
   const auto & joints = info.joints;
   for (auto * motor : {&rotator_R_, &rotator_U_, &rotator_F_, &pusher_L_, &pusher_D_, &pusher_B_}) {
