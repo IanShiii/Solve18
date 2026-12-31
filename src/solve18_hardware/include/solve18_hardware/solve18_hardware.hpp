@@ -50,6 +50,10 @@ private:
   hardware_interface::CallbackReturn set_enabled(bool enabled);
   hardware_interface::CallbackReturn release_gpio();
 
+  int motor_steps_per_rev_ = 0;
+  int microsteps_ = 0;
+  double pusher_travel_per_rev_m_ = 0.0;
+
   int chip_handle_ = -1;
   int enable_pin_ = -1;
 

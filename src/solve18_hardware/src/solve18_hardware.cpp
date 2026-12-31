@@ -27,7 +27,11 @@ CallbackReturn Solve18Hardware::on_init(
   }
 
   const auto & info = params.hardware_info;
-  enable_pin_ = std::stoi(info.hardware_parameters.at("enable_pin"));
+  const auto & hardware = info.hardware_parameters;
+  motor_steps_per_rev_ = std::stoi(hardware.at("motor_steps_per_rev"));
+  microsteps_ = std::stoi(hardware.at("microsteps"));
+  pusher_travel_per_rev_m_ = std::stod(hardware.at("pusher_travel_per_rev_m"));
+  enable_pin_ = std::stoi(hardware.at("enable_pin"));
 
   const auto & joints = info.joints;
   for (auto * motor : {&rotator_R_, &rotator_U_, &rotator_F_, &pusher_L_, &pusher_D_, &pusher_B_}) {

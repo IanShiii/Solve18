@@ -12,7 +12,7 @@ def generate_launch_description():
     model = get_package_share_path('solve18_description') / 'urdf' / 'solve18.urdf.xacro'
 
     config = get_package_share_path('solve18_bringup') / 'config'
-    gpio = config / 'gpio.yaml'
+    hardware_config = config / 'hardware.yaml'
     ros2_controllers = config / 'ros2_controllers.yaml'
 
     hardware_plugin = IfElseSubstitution(
@@ -23,7 +23,7 @@ def generate_launch_description():
 
     description = Command([
         'xacro ', quote(str(model)),
-        ' gpio_config:=', quote(str(gpio)),
+        ' hardware_config:=', quote(str(hardware_config)),
         ' hardware_plugin:=', hardware_plugin,
     ])
 

@@ -2,8 +2,8 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="solve18">
   <xacro:arg name="hardware_plugin" default="mock_components/GenericSystem"/>
   <xacro:arg name="pusher_stroke_m" default="0.05"/>
-  <xacro:property name="gpio_path" value="$(arg gpio_config)"/>
-  <xacro:property name="gpio" value="${xacro.load_yaml(gpio_path)}"/>
+  <xacro:property name="hardware_path" value="$(arg hardware_config)"/>
+  <xacro:property name="hardware" value="${xacro.load_yaml(hardware_path)}"/>
 
   <link name="base_link"/>
 
@@ -49,58 +49,61 @@
   <ros2_control name="solve18_hardware" type="system">
     <hardware>
       <plugin>$(arg hardware_plugin)</plugin>
-      <param name="enable_pin">${gpio['enable_pin']}</param>
+      <param name="motor_steps_per_rev">${hardware['motor_steps_per_rev']}</param>
+      <param name="microsteps">${hardware['microsteps']}</param>
+      <param name="pusher_travel_per_rev_m">${hardware['pusher_travel_per_rev_m']}</param>
+      <param name="enable_pin">${hardware['enable_pin']}</param>
     </hardware>
 
     <joint name="rotator_R_joint">
-      <param name="step_pin">${gpio['rotator_R_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['rotator_R_joint']['dir_pin']}</param>
-      <param name="invert_direction">${gpio['rotator_R_joint']['invert_direction']}</param>
+      <param name="step_pin">${hardware['rotator_R_joint']['step_pin']}</param>
+      <param name="dir_pin">${hardware['rotator_R_joint']['dir_pin']}</param>
+      <param name="invert_direction">${hardware['rotator_R_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
     </joint>
 
     <joint name="rotator_U_joint">
-      <param name="step_pin">${gpio['rotator_U_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['rotator_U_joint']['dir_pin']}</param>
-      <param name="invert_direction">${gpio['rotator_U_joint']['invert_direction']}</param>
+      <param name="step_pin">${hardware['rotator_U_joint']['step_pin']}</param>
+      <param name="dir_pin">${hardware['rotator_U_joint']['dir_pin']}</param>
+      <param name="invert_direction">${hardware['rotator_U_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
     </joint>
 
     <joint name="rotator_F_joint">
-      <param name="step_pin">${gpio['rotator_F_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['rotator_F_joint']['dir_pin']}</param>
-      <param name="invert_direction">${gpio['rotator_F_joint']['invert_direction']}</param>
+      <param name="step_pin">${hardware['rotator_F_joint']['step_pin']}</param>
+      <param name="dir_pin">${hardware['rotator_F_joint']['dir_pin']}</param>
+      <param name="invert_direction">${hardware['rotator_F_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
     </joint>
 
     <joint name="pusher_L_joint">
-      <param name="step_pin">${gpio['pusher_L_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['pusher_L_joint']['dir_pin']}</param>
-      <param name="invert_direction">${gpio['pusher_L_joint']['invert_direction']}</param>
+      <param name="step_pin">${hardware['pusher_L_joint']['step_pin']}</param>
+      <param name="dir_pin">${hardware['pusher_L_joint']['dir_pin']}</param>
+      <param name="invert_direction">${hardware['pusher_L_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
     </joint>
 
     <joint name="pusher_D_joint">
-      <param name="step_pin">${gpio['pusher_D_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['pusher_D_joint']['dir_pin']}</param>
-      <param name="invert_direction">${gpio['pusher_D_joint']['invert_direction']}</param>
+      <param name="step_pin">${hardware['pusher_D_joint']['step_pin']}</param>
+      <param name="dir_pin">${hardware['pusher_D_joint']['dir_pin']}</param>
+      <param name="invert_direction">${hardware['pusher_D_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
     </joint>
 
     <joint name="pusher_B_joint">
-      <param name="step_pin">${gpio['pusher_B_joint']['step_pin']}</param>
-      <param name="dir_pin">${gpio['pusher_B_joint']['dir_pin']}</param>
-      <param name="invert_direction">${gpio['pusher_B_joint']['invert_direction']}</param>
+      <param name="step_pin">${hardware['pusher_B_joint']['step_pin']}</param>
+      <param name="dir_pin">${hardware['pusher_B_joint']['dir_pin']}</param>
+      <param name="invert_direction">${hardware['pusher_B_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
