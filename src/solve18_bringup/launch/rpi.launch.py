@@ -1,5 +1,7 @@
 from ament_index_python.packages import get_package_share_path
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 import xacro
@@ -36,5 +38,21 @@ def generate_launch_description():
         Node(
             package='solve18_orchestrator',
             executable='solve18_orchestrator',
+        ),
+        Node(
+            package='v4l2_camera',
+            executable='v4l2_camera_node',
+            namespace='camera_1',
+            parameters=[{
+                'video_device': '/dev/video0'
+            }],
+        ),
+        Node(
+            package='v4l2_camera',
+            executable='v4l2_camera_node',
+            namespace='camera_2',
+            parameters=[{
+                'video_device': '/dev/video1'
+            }],
         )
     ])
