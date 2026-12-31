@@ -47,8 +47,9 @@ private:
   };
 
   hardware_interface::CallbackReturn acquire_gpio();
-  hardware_interface::CallbackReturn set_enabled(bool enabled);
   hardware_interface::CallbackReturn release_gpio();
+  
+  hardware_interface::CallbackReturn set_enabled(bool enabled);
 
   int motor_steps_per_rev_ = 0;
   int microsteps_ = 0;

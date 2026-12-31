@@ -77,7 +77,9 @@ CallbackReturn Solve18Hardware::on_shutdown(const rclcpp_lifecycle::State &)
 
 CallbackReturn Solve18Hardware::on_error(const rclcpp_lifecycle::State &)
 {
-  return release_gpio();
+  release_gpio();
+  // Without homing, we cannot recover a known position after a hardware error.
+  return CallbackReturn::ERROR;
 }
 
 hardware_interface::return_type Solve18Hardware::read(
