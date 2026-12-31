@@ -1,10 +1,11 @@
+from shlex import quote
+
 from ament_index_python.packages import get_package_share_path
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import Command, IfElseSubstitution, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
-import xacro
 
 
 def generate_launch_description():
@@ -14,12 +15,25 @@ def generate_launch_description():
     gpio = config / 'gpio.yaml'
     ros2_controllers = config / 'ros2_controllers.yaml'
 
-    description = xacro.process(str(model), mappings={
-        'gpio_config': str(gpio),
-        'hardware_plugin': 'solve18_hardware/Solve18Hardware',
-    })
+    hardware_plugin = IfElseSubstitution(
+        LaunchConfiguration('use_mock_hardware'),
+        if_value='mock_components/GenericSystem',
+        else_value='solve18_hardware/Solve18Hardware',
+    )
+
+    description = Command([
+        'xacro ', quote(str(model)),
+        ' gpio_config:=', quote(str(gpio)),
+        ' hardware_plugin:=', hardware_plugin,
+    ])
 
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'use_mock_hardware',
+            default_value='false',
+            choices=['true', 'false'],
+            description='Whether to use mock hardware or real hardware'
+        ),
         Node(
             package='robot_state_publisher',
             executable='robot_state_publisher',
