@@ -1,7 +1,5 @@
 #pragma once
 
-#include <atomic>
-#include <chrono>
 #include <mutex>
 #include <queue>
 #include <string>
@@ -26,7 +24,9 @@ public:
   controller_interface::CallbackReturn on_init() override;
   controller_interface::CallbackReturn on_configure(
     const rclcpp_lifecycle::State & previous_state) override;
-  controller_interface::CallbackReturn on_cleanup(
+  controller_interface::CallbackReturn on_activate(
+    const rclcpp_lifecycle::State & previous_state) override;
+  controller_interface::CallbackReturn on_deactivate(
     const rclcpp_lifecycle::State & previous_state) override;
 
   controller_interface::return_type update(
@@ -59,7 +59,10 @@ private:
   void on_cancel(Trigger::Request::SharedPtr, Trigger::Response::SharedPtr response);
 
   std::string current_move_ = "";
-  rclcpp::Time current_move_phase_start_time_;
+  double phase_elapsed_s_ = 0.0;
+  double extension_m_ = 0.0;
+  double turn_start_rad_ = 0.0;
+  double turn_delta_rad_ = 0.0;
   MovePhase move_phase_ = MovePhase::FINISHED;
 
   std::mutex move_queue_mutex_;

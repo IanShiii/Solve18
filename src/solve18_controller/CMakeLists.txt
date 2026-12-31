@@ -8,13 +8,18 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(controller_interface REQUIRED)
 find_package(hardware_interface REQUIRED)
+find_package(lifecycle_msgs REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(solve18_interfaces REQUIRED)
 
-add_library(${PROJECT_NAME} SHARED src/solve18_controller.cpp)
+add_library(${PROJECT_NAME} SHARED
+  src/solve18_controller.cpp
+  src/services.cpp
+  src/joint_mapping.cpp
+)
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -23,6 +28,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 ament_target_dependencies(${PROJECT_NAME}
   controller_interface
   hardware_interface
+  lifecycle_msgs
   pluginlib
   rclcpp
   rclcpp_lifecycle
@@ -40,7 +46,10 @@ install(TARGETS ${PROJECT_NAME}
   RUNTIME DESTINATION bin
 )
 ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
-ament_export_dependencies(controller_interface hardware_interface pluginlib rclcpp rclcpp_lifecycle std_srvs solve18_interfaces)
+ament_export_dependencies(
+  controller_interface hardware_interface lifecycle_msgs pluginlib
+  rclcpp rclcpp_lifecycle std_srvs solve18_interfaces
+)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

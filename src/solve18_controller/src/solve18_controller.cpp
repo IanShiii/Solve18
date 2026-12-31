@@ -1,11 +1,11 @@
 #include "solve18_controller/solve18_controller.hpp"
 
 #include <algorithm>
-#include <array>
+#include <cmath>
 #include <exception>
-#include <sstream>
-#include <stdexcept>
+#include <functional>
 
+#include "moves.hpp"
 #include "pluginlib/class_list_macros.hpp"
 
 namespace solve18_controller
@@ -19,7 +19,7 @@ const std::string one_layer_position_m_parameter = "pusher_positions_m.one_layer
 const std::string two_layers_position_m_parameter = "pusher_positions_m.two_layers";
 const std::string three_layers_position_m_parameter = "pusher_positions_m.three_layers";
 const std::string four_layers_position_m_parameter = "pusher_positions_m.four_layers";
-} // namespace
+}  // namespace
 
 controller_interface::InterfaceConfiguration
 Solve18Controller::command_interface_configuration() const
@@ -62,28 +62,64 @@ controller_interface::CallbackReturn Solve18Controller::on_init()
 controller_interface::CallbackReturn Solve18Controller::on_configure(
   const rclcpp_lifecycle::State &)
 {
-  const auto node = get_node();
+  // Read parameters
   try {
-    push_duration_s_ = node->get_parameter(push_duration_s_parameter).as_double();
-    retract_duration_s_ = node->get_parameter(retract_duration_s_parameter).as_double();
-    rotator_duration_s_ = node->get_parameter(rotator_duration_s_parameter).as_double();
+    push_duration_s_ = get_node()->get_parameter(push_duration_s_parameter).as_double();
+    retract_duration_s_ = get_node()->get_parameter(retract_duration_s_parameter).as_double();
+    rotator_duration_s_ = get_node()->get_parameter(rotator_duration_s_parameter).as_double();
 
     pusher_position_1_layer_m_ =
-      node->get_parameter(one_layer_position_m_parameter).as_double();
+      get_node()->get_parameter(one_layer_position_m_parameter).as_double();
     pusher_position_2_layers_m_ =
-      node->get_parameter(two_layers_position_m_parameter).as_double();
+      get_node()->get_parameter(two_layers_position_m_parameter).as_double();
     pusher_position_3_layers_m_ =
-      node->get_parameter(three_layers_position_m_parameter).as_double();
+      get_node()->get_parameter(three_layers_position_m_parameter).as_double();
     pusher_position_4_layers_m_ =
-      node->get_parameter(four_layers_position_m_parameter).as_double();
+      get_node()->get_parameter(four_layers_position_m_parameter).as_double();
   } catch (const std::exception & error) {
-    RCLCPP_ERROR(node->get_logger(), "Required controller parameter error: %s", error.what());
+    RCLCPP_ERROR(get_node()->get_logger(), "Required controller parameter error: %s", error.what());
     return controller_interface::CallbackReturn::FAILURE;
   }
 
+  // Validate durations
+  for (double duration : {push_duration_s_, rotator_duration_s_, retract_duration_s_}) {
+    if (!std::isfinite(duration) || duration <= 0.0) {
+      RCLCPP_ERROR(get_node()->get_logger(), "Move durations must be finite and positive.");
+      return controller_interface::CallbackReturn::FAILURE;
+    }
+  }
+
+  // Validate pusher positions
+  double previous_m = 0.0;
+  for (double depth_m : {
+      pusher_position_1_layer_m_, pusher_position_2_layers_m_,
+      pusher_position_3_layers_m_, pusher_position_4_layers_m_})
+  {
+    if (!std::isfinite(depth_m) || depth_m <= previous_m) {
+      RCLCPP_ERROR(
+        get_node()->get_logger(), "Pusher depths must be finite, positive and increasing.");
+      return controller_interface::CallbackReturn::FAILURE;
+    }
+    previous_m = depth_m;
+  }
+
+  return controller_interface::CallbackReturn::SUCCESS;
+}
+
+controller_interface::CallbackReturn Solve18Controller::on_activate(
+  const rclcpp_lifecycle::State &)
+{
+  // Zero all the pushers
+  for (size_t i = 3; i < 6; ++i) {
+    if (!command_interfaces_[i].set_value(0.0)) {
+      RCLCPP_ERROR(get_node()->get_logger(), "Failed to zero all pusher positions.");
+      return controller_interface::CallbackReturn::FAILURE;
+    }
+  }
+
+  // Create services
   using std::placeholders::_1;
   using std::placeholders::_2;
-
   execute_service_ = get_node()->create_service<ExecuteSolution>(
     "~/execute", std::bind(&Solve18Controller::on_execute, this, _1, _2));
   cancel_service_ = get_node()->create_service<Trigger>(
@@ -92,7 +128,7 @@ controller_interface::CallbackReturn Solve18Controller::on_configure(
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
-controller_interface::CallbackReturn Solve18Controller::on_cleanup(
+controller_interface::CallbackReturn Solve18Controller::on_deactivate(
   const rclcpp_lifecycle::State &)
 {
   execute_service_.reset();
@@ -103,96 +139,75 @@ controller_interface::CallbackReturn Solve18Controller::on_cleanup(
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
-Solve18Controller::MoveHandles Solve18Controller::get_move_handles(std::string_view move)
-{
-  switch (move.at(0)) {
-    case 'R':
-    case 'L':
-      return MoveHandles{command_interfaces_[3], command_interfaces_[0]};
-    case 'U':
-    case 'D':
-      return MoveHandles{command_interfaces_[4], command_interfaces_[1]};
-    case 'F':
-    case 'B':
-      return MoveHandles{command_interfaces_[5], command_interfaces_[2]};
-    default:
-      throw std::logic_error("Unexpected move face.");
-  }
-}
-
-double Solve18Controller::get_pusher_position_m(std::string_view move) const
-{
-  const bool wide = move.size() > 1 && move[1] == 'w';
-  switch (move.at(0)) {
-    case 'R':
-    case 'U':
-    case 'F':
-      return wide ? pusher_position_2_layers_m_ : pusher_position_1_layer_m_;
-    case 'L':
-    case 'D':
-    case 'B':
-      return wide ? pusher_position_3_layers_m_ : pusher_position_4_layers_m_;
-    default:
-      throw std::logic_error("Unexpected move face.");
-  }
-}
-
-void Solve18Controller::on_execute(
-  ExecuteSolution::Request::SharedPtr request, ExecuteSolution::Response::SharedPtr response)
-{
-  response->success = false;
-  std::lock_guard<std::mutex> lock(move_queue_mutex_);
-  if (!move_queue_.empty()) {
-    response->message = "A solution is already queued.";
-    return;
-  }
-
-  static constexpr std::array<std::string_view, 36> valid_moves = {
-    "U", "U'", "U2", "Uw", "Uw'", "Uw2",
-    "R", "R'", "R2", "Rw", "Rw'", "Rw2",
-    "F", "F'", "F2", "Fw", "Fw'", "Fw2",
-    "D", "D'", "D2", "Dw", "Dw'", "Dw2",
-    "L", "L'", "L2", "Lw", "Lw'", "Lw2",
-    "B", "B'", "B2", "Bw", "Bw'", "Bw2"};
-
-  std::istringstream solution(request->solution);
-  std::string move;
-  while (solution >> move) {
-    if (std::find(valid_moves.begin(), valid_moves.end(), move) == valid_moves.end()) {
-      move_queue_ = {};
-      response->message = "Invalid move: " + move;
-      return;
-    }
-    move_queue_.push(move);
-  }
-
-  response->success = true;
-  response->message = move_queue_.empty() ? "No moves required." : "Solution queued.";
-}
-
-void Solve18Controller::on_cancel(
-  Trigger::Request::SharedPtr,
-  Trigger::Response::SharedPtr response)
-{
-  std::lock_guard<std::mutex> lock(move_queue_mutex_);
-  if (move_queue_.empty()) {
-    response->message = "No moves to cancel.";
-    response->success = false;
-    return;
-  } else {
-    move_queue_ = {};
-    move_phase_ = MovePhase::FINISHED;
-    response->message = "Moves Canceled";
-    response->success = true;
-  }
-}
-
 controller_interface::return_type Solve18Controller::update(
-  const rclcpp::Time & time, const rclcpp::Duration & period)
+  const rclcpp::Time &, const rclcpp::Duration & period)
 {
-  (void)time;
-  (void)period;
-  return controller_interface::return_type::OK;
+  using controller_interface::return_type;
+  std::unique_lock<std::mutex> lock(move_queue_mutex_, std::try_to_lock);
+  if (!lock.owns_lock()) {
+    return return_type::OK;
+  }
+
+  if (move_phase_ == MovePhase::FINISHED) {
+    if (move_queue_.empty()) {
+      return return_type::OK;
+    }
+    current_move_ = move_queue_.front();
+    move_queue_.pop();
+    move_phase_ = MovePhase::PUSHING;
+    phase_elapsed_s_ = 0.0;
+    extension_m_ = 0.0;
+  }
+
+  auto [pusher, rotator] = get_move_handles(current_move_);
+  phase_elapsed_s_ += std::max(0.0, period.seconds());
+  // Issue each endpoint before advancing, even if a control cycle runs late.
+  switch (move_phase_) {
+    case MovePhase::PUSHING: {
+        const double progress = std::min(phase_elapsed_s_ / push_duration_s_, 1.0);
+        extension_m_ = get_pusher_position_m(current_move_) * progress;
+        if (!pusher.set_value(extension_m_)) {
+          return return_type::ERROR;
+        }
+        if (progress == 1.0) {
+          const auto angle = rotator.get_optional();
+          if (!angle) {
+            return return_type::ERROR;
+          }
+          turn_start_rad_ = *angle;
+          turn_delta_rad_ = moves::quarter_turns(current_move_) * M_PI_2;
+          move_phase_ = MovePhase::TURNING;
+          phase_elapsed_s_ = 0.0;
+        }
+        break;
+      }
+    case MovePhase::TURNING: {
+        const double progress = std::min(phase_elapsed_s_ / rotator_duration_s_, 1.0);
+        if (!rotator.set_value(turn_start_rad_ + progress * turn_delta_rad_)) {
+          return return_type::ERROR;
+        }
+        if (progress == 1.0) {
+          move_phase_ = MovePhase::RETRACTING;
+          phase_elapsed_s_ = 0.0;
+        }
+        break;
+      }
+    case MovePhase::RETRACTING: {
+        const double progress = std::min(phase_elapsed_s_ / retract_duration_s_, 1.0);
+        if (!pusher.set_value(extension_m_ * (1.0 - progress))) {
+          return return_type::ERROR;
+        }
+        if (progress == 1.0) {
+          move_phase_ = MovePhase::FINISHED;
+          phase_elapsed_s_ = 0.0;
+          current_move_.clear();
+        }
+        break;
+      }
+    case MovePhase::FINISHED:
+      break;
+  }
+  return return_type::OK;
 }
 
 }  // namespace solve18_controller
