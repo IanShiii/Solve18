@@ -55,6 +55,7 @@
     <joint name="rotator_R_joint">
       <param name="step_pin">${gpio['rotator_R_joint']['step_pin']}</param>
       <param name="dir_pin">${gpio['rotator_R_joint']['dir_pin']}</param>
+      <param name="invert_direction">${gpio['rotator_R_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
@@ -63,6 +64,7 @@
     <joint name="rotator_U_joint">
       <param name="step_pin">${gpio['rotator_U_joint']['step_pin']}</param>
       <param name="dir_pin">${gpio['rotator_U_joint']['dir_pin']}</param>
+      <param name="invert_direction">${gpio['rotator_U_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
@@ -71,6 +73,7 @@
     <joint name="rotator_F_joint">
       <param name="step_pin">${gpio['rotator_F_joint']['step_pin']}</param>
       <param name="dir_pin">${gpio['rotator_F_joint']['dir_pin']}</param>
+      <param name="invert_direction">${gpio['rotator_F_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
@@ -79,6 +82,7 @@
     <joint name="pusher_L_joint">
       <param name="step_pin">${gpio['pusher_L_joint']['step_pin']}</param>
       <param name="dir_pin">${gpio['pusher_L_joint']['dir_pin']}</param>
+      <param name="invert_direction">${gpio['pusher_L_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
@@ -87,6 +91,7 @@
     <joint name="pusher_D_joint">
       <param name="step_pin">${gpio['pusher_D_joint']['step_pin']}</param>
       <param name="dir_pin">${gpio['pusher_D_joint']['dir_pin']}</param>
+      <param name="invert_direction">${gpio['pusher_D_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>
@@ -95,6 +100,7 @@
     <joint name="pusher_B_joint">
       <param name="step_pin">${gpio['pusher_B_joint']['step_pin']}</param>
       <param name="dir_pin">${gpio['pusher_B_joint']['dir_pin']}</param>
+      <param name="invert_direction">${gpio['pusher_B_joint']['invert_direction']}</param>
       <command_interface name="position">
         <param name="initial_value">0.0</param>
       </command_interface>

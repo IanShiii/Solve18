@@ -3,23 +3,29 @@ enable_pin: -1
 rotator_R_joint:
   step_pin: -1
   dir_pin: -1
+  invert_direction: false
 
 rotator_U_joint:
   step_pin: -1
   dir_pin: -1
+  invert_direction: false
 
 rotator_F_joint:
   step_pin: -1
   dir_pin: -1
+  invert_direction: false
 
 pusher_L_joint:
   step_pin: -1
   dir_pin: -1
+  invert_direction: false
 
 pusher_D_joint:
   step_pin: -1
   dir_pin: -1
+  invert_direction: false
 
 pusher_B_joint:
   step_pin: -1
   dir_pin: -1
+  invert_direction: false
