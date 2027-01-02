@@ -1,5 +1,7 @@
 motor_steps_per_rev: 200  # Full steps per motor revolution
 microsteps: 8  # STEP pulses per full step
+
+pusher_max_m: 0.05
 pusher_travel_per_rev_m: 0.08011061266
 
 enable_pin: -1
